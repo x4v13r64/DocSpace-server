@@ -45,7 +45,8 @@ public static class TenantIpRestrictionsExtension
 
         modelBuilder
             .Add(MySqlAddTenantIpRestrictions, Provider.MySql)
-            .Add(PgSqlAddTenantIpRestrictions, Provider.PostgreSql);
+            .Add(PgSqlAddTenantIpRestrictions, Provider.PostgreSql)
+            .Add(SqliteAddTenantIpRestrictions, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -102,6 +103,36 @@ public static class TenantIpRestrictionsExtension
                     .HasColumnType("boolean");
 
                 entity.Property(e => e.TenantId).HasColumnName("tenant");
+            });
+        }
+
+        public void SqliteAddTenantIpRestrictions()
+        {
+            modelBuilder.Entity<TenantIpRestrictions>(entity =>
+            {
+                entity.ToTable("tenants_iprestrictions");
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("tenant");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Ip)
+                    .IsRequired()
+                    .HasColumnName("ip")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.ForAdmin)
+                    .IsRequired()
+                    .HasColumnName("for_admin")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
             });
         }
     }

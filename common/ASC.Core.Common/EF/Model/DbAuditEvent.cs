@@ -60,7 +60,8 @@ public static class AuditEventExtension
 
         modelBuilder
             .Add(MySqlAddAuditEvent, Provider.MySql)
-            .Add(PgSqlAddAuditEvent, Provider.PostgreSql);
+            .Add(PgSqlAddAuditEvent, Provider.PostgreSql)
+            .Add(SqliteAddAuditEvent, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -200,6 +201,70 @@ public static class AuditEventExtension
                     .HasColumnName("user_id")
                     .IsRequired(false)
                     .HasColumnType("uuid");
+            });
+        }
+
+        public void SqliteAddAuditEvent()
+        {
+            modelBuilder.Entity<DbAuditEvent>(entity =>
+            {
+                entity.ToTable("audit_events");
+
+                entity.HasIndex(e => new { e.TenantId, e.Date })
+                    .HasDatabaseName("date");
+
+                entity
+                    .Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(e => e.Action)
+                    .HasColumnName("action")
+                    .HasColumnType("INTEGER")
+                    .IsRequired(false);
+
+                entity.Property(e => e.Browser)
+                    .HasColumnName("browser")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Date)
+                    .HasColumnName("date")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.DescriptionRaw)
+                    .HasColumnName("description")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Initiator)
+                    .HasColumnName("initiator")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.Ip)
+                    .HasColumnName("ip")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Page)
+                    .HasColumnName("page")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Platform)
+                    .HasColumnName("platform")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Target)
+                    .HasColumnName("target")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("user_id")
+                    .IsRequired(false)
+                    .HasColumnType("TEXT");
             });
         }
     }

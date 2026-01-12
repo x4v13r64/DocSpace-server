@@ -34,7 +34,8 @@ public static class IntegrationEventLogExtension
 
         modelBuilder
             .Add(MySqlAddIntegrationEventLog, Provider.MySql)
-            .Add(PgSqlAddIntegrationEventLog, Provider.PostgreSql);
+            .Add(PgSqlAddIntegrationEventLog, Provider.PostgreSql)
+            .Add(SqliteAddIntegrationEventLog, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -153,6 +154,59 @@ public static class IntegrationEventLogExtension
                       entity.Property(e => e.TenantId)
                             .HasColumnName("tenant_id")
                             .HasColumnType("integer")
+                            .IsRequired();
+                });
+          }
+
+          public void SqliteAddIntegrationEventLog()
+          {
+                modelBuilder.Entity<IntegrationEventLogEntry>(entity =>
+                {
+                      entity.ToTable("event_bus_integration_event_log");
+
+                      entity.HasKey(e => e.EventId);
+
+                      entity.HasIndex(e => e.TenantId)
+                            .HasDatabaseName("ix_tenant_id");
+
+                      entity.Property(e => e.EventId)
+                            .HasColumnName("event_id")
+                            .HasColumnType("TEXT")
+                            .IsRequired();
+
+                      entity.Property(e => e.Content)
+                            .HasColumnName("content")
+                            .HasColumnType("TEXT")
+                            .IsRequired();
+
+                      entity.Property(e => e.CreateOn)
+                            .HasColumnName("create_on")
+                            .HasColumnType("TEXT")
+                            .IsRequired();
+
+                      entity.Property(e => e.CreateBy)
+                            .HasColumnName("create_by")
+                            .HasColumnType("TEXT")
+                            .IsRequired();
+
+                      entity.Property(e => e.State)
+                            .HasColumnName("state")
+                            .HasColumnType("INTEGER")
+                            .IsRequired();
+
+                      entity.Property(e => e.TimesSent)
+                            .HasColumnName("times_sent")
+                            .HasColumnType("INTEGER")
+                            .IsRequired();
+
+                      entity.Property(e => e.EventTypeName)
+                            .HasColumnName("event_type_name")
+                            .HasColumnType("TEXT")
+                            .IsRequired();
+
+                      entity.Property(e => e.TenantId)
+                            .HasColumnName("tenant_id")
+                            .HasColumnType("INTEGER")
                             .IsRequired();
                 });
           }

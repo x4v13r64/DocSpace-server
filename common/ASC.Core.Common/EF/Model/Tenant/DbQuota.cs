@@ -60,7 +60,8 @@ public static class DbQuotaExtension
     {
         modelBuilder
             .Add(MySqlAddDbQuota, Provider.MySql)
-            .Add(PgSqlAddDbQuota, Provider.PostgreSql);
+            .Add(PgSqlAddDbQuota, Provider.PostgreSql)
+            .Add(SqliteAddDbQuota, Provider.Sqlite);
 
         modelBuilder
             .HasData(
@@ -300,6 +301,60 @@ public static class DbQuotaExtension
                     .HasDefaultValue(false);
             });
 
+        }
+
+        public void SqliteAddDbQuota()
+        {
+            modelBuilder.Entity<DbQuota>(entity =>
+            {
+                entity.HasKey(e => e.TenantId);
+
+                entity.ToTable("tenants_quota");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER")
+                    .ValueGeneratedNever();
+
+                entity.Property(e => e.ProductId)
+                    .HasColumnName("product_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.ServiceName)
+                    .HasColumnName("service_name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.Description)
+                    .HasColumnName("description")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.Features)
+                    .HasColumnName("features")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Name)
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.Price)
+                    .HasColumnName("price")
+                    .HasDefaultValue(0.00m)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Visible)
+                    .HasColumnName("visible")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.Wallet)
+                    .HasColumnName("wallet")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+            });
         }
     }
 }

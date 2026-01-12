@@ -47,7 +47,8 @@ public static class ResCulturesExtension
     {
         modelBuilder
             .Add(MySqlAddResCultures, Provider.MySql)
-            .Add(PgSqlAddResCultures, Provider.PostgreSql);
+            .Add(PgSqlAddResCultures, Provider.PostgreSql)
+            .Add(SqliteAddResCultures, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -108,6 +109,37 @@ public static class ResCulturesExtension
                 .IsRequired()
                 .HasColumnName("value")
                 .HasColumnType("character varying");
+        });
+    }
+
+    public static void SqliteAddResCultures(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResCultures>(entity =>
+        {
+            entity.HasKey(e => e.Title);
+
+            entity.ToTable("res_cultures");
+
+            entity.Property(e => e.Title)
+                .HasColumnName("title")
+                .HasColumnType("TEXT")
+                .HasMaxLength(120);
+
+            entity.Property(e => e.Available)
+                .HasColumnName("available")
+                .HasColumnType("INTEGER")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.CreationDate)
+                .HasColumnName("creationDate")
+                .HasColumnType("TEXT")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.Property(e => e.Value)
+                .IsRequired()
+                .HasColumnName("value")
+                .HasColumnType("TEXT")
+                .HasMaxLength(120);
         });
     }
 }

@@ -41,7 +41,8 @@ public static class MobileAppInstallExtension
     {
         modelBuilder
             .Add(MySqlAddMobileAppInstall, Provider.MySql)
-            .Add(PgSqlAddMobileAppInstall, Provider.PostgreSql);
+            .Add(PgSqlAddMobileAppInstall, Provider.PostgreSql)
+            .Add(SqliteAddMobileAppInstall, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -114,6 +115,38 @@ public static class MobileAppInstallExtension
                     .HasColumnType("timestamptz") // Optional date-time column
                     .IsRequired(false) // Not required (nullable)
                     .HasDefaultValue(null); // Default value is NULL
+            });
+        }
+
+        public void SqliteAddMobileAppInstall()
+        {
+            modelBuilder.Entity<MobileAppInstall>(entity =>
+            {
+                entity.HasKey(e => new { e.UserEmail, e.AppType });
+
+                entity.ToTable("mobile_app_install");
+
+                entity.Property(e => e.UserEmail)
+                    .HasColumnName("user_email")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .IsRequired();
+
+                entity.Property(e => e.AppType)
+                    .HasColumnName("app_type")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.RegisteredOn)
+                    .HasColumnName("registered_on")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.LastSign)
+                    .HasColumnName("last_sign")
+                    .HasColumnType("TEXT")
+                    .IsRequired(false)
+                    .HasDefaultValue(null);
             });
         }
     }

@@ -53,7 +53,8 @@ public static class WebhooksPayloadExtension
 
         modelBuilder
             .Add(MySqlAddWebhooksLog, Provider.MySql)
-            .Add(PgSqlAddWebhooksLog, Provider.PostgreSql);
+            .Add(PgSqlAddWebhooksLog, Provider.PostgreSql)
+            .Add(SqliteAddWebhooksLog, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -196,6 +197,86 @@ public static class WebhooksPayloadExtension
                     .HasDatabaseName("ix_webhooks_logs_tenant_id");
 
                 // Relationships (optional depending upon requirements)
+                entity.HasOne(e => e.Config)
+                    .WithMany()
+                    .HasForeignKey(e => e.ConfigId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Tenant)
+                    .WithMany()
+                    .HasForeignKey(e => e.TenantId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
+
+        private void SqliteAddWebhooksLog()
+        {
+            modelBuilder.Entity<DbWebhooksLog>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.ToTable("webhooks_logs");
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("ix_webhooks_logs_tenant_id");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(e => e.ConfigId)
+                    .HasColumnName("config_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Trigger)
+                    .HasColumnName("trigger")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.Uid)
+                    .HasColumnName("uid")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.RequestPayload)
+                    .HasColumnName("request_payload")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.RequestHeaders)
+                    .HasColumnName("request_headers")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ResponsePayload)
+                    .HasColumnName("response_payload")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ResponseHeaders)
+                    .HasColumnName("response_headers")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.WebhookId)
+                    .IsRequired()
+                    .HasColumnName("webhook_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.CreationTime)
+                    .HasColumnName("creation_time")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Delivery)
+                    .HasColumnName("delivery")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Status)
+                    .HasColumnName("status")
+                    .HasColumnType("INTEGER");
+
                 entity.HasOne(e => e.Config)
                     .WithMany()
                     .HasForeignKey(e => e.ConfigId)

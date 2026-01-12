@@ -43,7 +43,8 @@ public static class DbTenantVersionExtension
     {
         modelBuilder
             .Add(MySqlAddDbTenantVersion, Provider.MySql)
-            .Add(PgSqlAddDbTenantVersion, Provider.PostgreSql);
+            .Add(PgSqlAddDbTenantVersion, Provider.PostgreSql)
+            .Add(SqliteAddDbTenantVersion, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -115,6 +116,41 @@ public static class DbTenantVersionExtension
                     .HasColumnName("visible")
                     .HasColumnType("boolean")
                     .HasDefaultValue(false);
+            });
+        }
+
+        public void SqliteAddDbTenantVersion()
+        {
+            modelBuilder.Entity<DbTenantVersion>(entity =>
+            {
+                entity.ToTable("tenants_version");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER")
+                    .ValueGeneratedNever();
+
+                entity.Property(e => e.DefaultVersion)
+                    .HasColumnName("default_version")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.Url)
+                    .IsRequired()
+                    .HasColumnName("url")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.Version)
+                    .IsRequired()
+                    .HasColumnName("version")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.Visible)
+                    .HasColumnName("visible")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
             });
         }
     }

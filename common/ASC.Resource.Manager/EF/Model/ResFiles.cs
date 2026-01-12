@@ -50,7 +50,8 @@ public static class ResFilesExtension
     {
         modelBuilder
             .Add(MySqlAddResFiles, Provider.MySql)
-            .Add(PgSqlAddResFiles, Provider.PostgreSql);
+            .Add(PgSqlAddResFiles, Provider.PostgreSql)
+            .Add(SqliteAddResFiles, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -141,6 +142,55 @@ public static class ResFilesExtension
             entity.Property(e => e.ResName)
                 .IsRequired()
                 .HasColumnName("resName")
+                .HasMaxLength(50);
+        });
+    }
+
+    public static void SqliteAddResFiles(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResFiles>(entity =>
+        {
+            entity.ToTable("res_files");
+
+            entity.HasIndex(e => e.ResName)
+                .HasDatabaseName("resname")
+                .IsUnique();
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.CreationDate)
+                .HasColumnName("creationDate")
+                .HasColumnType("TEXT")
+                .HasDefaultValue("1975-03-03 00:00:00");
+
+            entity.Property(e => e.IsLock)
+                .HasColumnName("isLock")
+                .HasColumnType("INTEGER")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.LastUpdate)
+                .HasColumnName("lastUpdate")
+                .HasColumnType("TEXT")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.Property(e => e.ModuleName)
+                .IsRequired()
+                .HasColumnName("moduleName")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50);
+
+            entity.Property(e => e.ProjectName)
+                .IsRequired()
+                .HasColumnName("projectName")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50);
+
+            entity.Property(e => e.ResName)
+                .IsRequired()
+                .HasColumnName("resName")
+                .HasColumnType("TEXT")
                 .HasMaxLength(50);
         });
     }

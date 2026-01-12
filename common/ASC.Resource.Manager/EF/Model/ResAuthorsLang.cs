@@ -43,7 +43,8 @@ public static class ResAuthorsLangExtension
     {
         modelBuilder
             .Add(MySqlAddResAuthorsLang, Provider.MySql)
-            .Add(PgSqlAddResAuthorsLang, Provider.PostgreSql);
+            .Add(PgSqlAddResAuthorsLang, Provider.PostgreSql)
+            .Add(SqliteAddResAuthorsLang, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -91,6 +92,29 @@ public static class ResAuthorsLangExtension
 
             entity.Property(e => e.CultureTitle)
                 .HasColumnName("cultureTitle")
+                .HasMaxLength(50);
+        });
+    }
+
+    public static void SqliteAddResAuthorsLang(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResAuthorsLang>(entity =>
+        {
+            entity.HasKey(e => new { e.AuthorLogin, e.CultureTitle });
+
+            entity.ToTable("res_authorslang");
+
+            entity.HasIndex(e => e.CultureTitle)
+                .HasDatabaseName("res_authorslang_FK2");
+
+            entity.Property(e => e.AuthorLogin)
+                .HasColumnName("authorLogin")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50);
+
+            entity.Property(e => e.CultureTitle)
+                .HasColumnName("cultureTitle")
+                .HasColumnType("TEXT")
                 .HasMaxLength(50);
         });
     }

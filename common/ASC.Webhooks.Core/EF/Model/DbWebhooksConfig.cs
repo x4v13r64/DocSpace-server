@@ -64,7 +64,8 @@ public static class WebhooksConfigExtension
 
         modelBuilder
             .Add(MySqlAddWebhooksConfig, Provider.MySql)
-            .Add(PgSqlAddWebhooksConfig, Provider.PostgreSql);
+            .Add(PgSqlAddWebhooksConfig, Provider.PostgreSql)
+            .Add(SqliteAddWebhooksConfig, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -254,6 +255,100 @@ public static class WebhooksConfigExtension
                 entity.Property(e => e.LastSuccessOn)
                     .IsRequired(false)
                     .HasColumnName("last_success_on");
+            });
+        }
+
+        public void SqliteAddWebhooksConfig()
+        {
+            modelBuilder.Entity<DbWebhooksConfig>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("idx_webhooks_config_tenant_id");
+
+                entity.ToTable("webhooks_config");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Name)
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(e => e.SecretKey)
+                    .HasColumnName("secret_key")
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("");
+
+                entity.Property(e => e.Uri)
+                    .HasColumnName("uri")
+                    .HasColumnType("TEXT")
+                    .IsRequired(false);
+
+                entity.Property(e => e.Enabled)
+                    .HasColumnName("enabled")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
+                entity.Property(e => e.SSL)
+                    .HasColumnName("ssl")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
+                entity.Property(e => e.Triggers)
+                    .HasColumnName("triggers")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.TargetId)
+                    .IsRequired(false)
+                    .HasColumnName("target_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.CreatedBy)
+                    .IsRequired(false)
+                    .HasColumnName("created_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreatedOn)
+                    .IsRequired(false)
+                    .HasColumnName("created_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ModifiedBy)
+                    .IsRequired(false)
+                    .HasColumnName("modified_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ModifiedOn)
+                    .IsRequired(false)
+                    .HasColumnName("modified_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LastFailureOn)
+                    .IsRequired(false)
+                    .HasColumnName("last_failure_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LastFailureContent)
+                    .IsRequired(false)
+                    .HasColumnName("last_failure_content")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.LastSuccessOn)
+                    .IsRequired(false)
+                    .HasColumnName("last_success_on")
+                    .HasColumnType("TEXT");
             });
         }
     }

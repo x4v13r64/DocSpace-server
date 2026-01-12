@@ -39,7 +39,8 @@ public static class RegionsExtension
     {
         modelBuilder
             .Add(MySqlAddRegions, Provider.MySql)
-            .Add(PgSqlAddRegions, Provider.PostgreSql);
+            .Add(PgSqlAddRegions, Provider.PostgreSql)
+            .Add(SqliteAddRegions, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -56,6 +57,14 @@ public static class RegionsExtension
         }
 
         public void PgSqlAddRegions()
+        {
+            modelBuilder.Entity<Regions>(entity =>
+            {
+                entity.HasKey(e => e.Region);
+            });
+        }
+
+        public void SqliteAddRegions()
         {
             modelBuilder.Entity<Regions>(entity =>
             {

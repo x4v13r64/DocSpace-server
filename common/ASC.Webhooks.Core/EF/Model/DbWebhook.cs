@@ -41,7 +41,8 @@ public static class DbWebhookExtension
     {
         return modelBuilder
             .Add(MySqlAddDbWebhook, Provider.MySql)
-            .Add(PgSqlAddDbWebhook, Provider.PostgreSql);
+            .Add(PgSqlAddDbWebhook, Provider.PostgreSql)
+            .Add(SqliteAddDbWebhook, Provider.Sqlite);
     }
 
     extension(ModelBuilder modelBuilder)
@@ -95,6 +96,32 @@ public static class DbWebhookExtension
                     .HasColumnName("method")
                     .HasColumnType("character varying(10)") // Equivalent to MaxLength(10)
                     .HasDefaultValue(string.Empty); // Set default value to an empty string
+            });
+        }
+
+        private void SqliteAddDbWebhook()
+        {
+            modelBuilder.Entity<DbWebhook>(entity =>
+            {
+                entity.HasKey(e => new { e.Id });
+
+                entity.ToTable("webhooks");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Route)
+                    .HasColumnName("route")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200)
+                    .HasDefaultValue(string.Empty);
+
+                entity.Property(e => e.Method)
+                    .HasColumnName("method")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(10)
+                    .HasDefaultValue(string.Empty);
             });
         }
     }

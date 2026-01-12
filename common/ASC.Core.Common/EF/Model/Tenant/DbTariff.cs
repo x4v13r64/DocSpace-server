@@ -53,7 +53,8 @@ public static class DbTariffExtension
 
         modelBuilder
             .Add(MySqlAddDbTariff, Provider.MySql)
-            .Add(PgSqlAddDbTariff, Provider.PostgreSql);
+            .Add(PgSqlAddDbTariff, Provider.PostgreSql)
+            .Add(SqliteAddDbTariff, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -127,6 +128,44 @@ public static class DbTariffExtension
                 entity.Property(e => e.TenantId).HasColumnName("tenant");
             });
 
+        }
+
+        public void SqliteAddDbTariff()
+        {
+            modelBuilder.Entity<DbTariff>(entity =>
+            {
+                entity.ToTable("tenants_tariff");
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("IX_tenants_tariff_tenant");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Comment)
+                    .HasColumnName("comment")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.CreateOn)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Stamp)
+                    .HasColumnName("stamp")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CustomerId)
+                    .IsRequired()
+                    .HasColumnName("customer_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+            });
         }
     }
 }

@@ -53,7 +53,8 @@ public static class DbQuotaRowExtension
 
         modelBuilder
             .Add(MySqlAddDbQuotaRow, Provider.MySql)
-            .Add(PgSqlAddDbQuotaRow, Provider.PostgreSql);
+            .Add(PgSqlAddDbQuotaRow, Provider.PostgreSql)
+            .Add(SqliteAddDbQuotaRow, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -135,6 +136,46 @@ public static class DbQuotaRowExtension
                 entity.Property(e => e.UserId)
                     .HasColumnName("user_id")
                     .HasColumnType("uuid");
+            });
+        }
+
+        public void SqliteAddDbQuotaRow()
+        {
+            modelBuilder.Entity<DbQuotaRow>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.UserId, e.Path });
+
+                entity.ToTable("tenants_quotarow");
+
+                entity.HasIndex(e => e.LastModified)
+                    .HasDatabaseName("last_modified");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Path)
+                    .HasColumnName("path")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.Counter)
+                    .HasColumnName("counter")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Tag)
+                    .HasColumnName("tag")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(1024);
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT");
             });
         }
     }

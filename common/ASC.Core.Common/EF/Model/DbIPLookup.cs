@@ -62,7 +62,8 @@ public static class DbIPLookupExtension
     {
         modelBuilder
             .Add(MySqlAddDbIPLookup, Provider.MySql)
-            .Add(PgSqlAddDbIPLookup, Provider.PostgreSql);
+            .Add(PgSqlAddDbIPLookup, Provider.PostgreSql)
+            .Add(SqliteAddDbIPLookup, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -245,5 +246,102 @@ public static class DbIPLookupExtension
                   .HasColumnType("varchar(10)");
         });
 
+    }
+
+    public static void SqliteAddDbIPLookup(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbIPLookup>(entity =>
+        {
+            entity.ToTable("dbip_lookup");
+
+            entity.HasKey(e => new { e.AddrType, e.IPStart });
+
+            entity.Property(e => e.AddrType)
+                .IsRequired()
+                .HasColumnName("addr_type")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.IPStart)
+                .IsRequired()
+                .HasColumnName("ip_start")
+                .HasColumnType("BLOB");
+
+            entity.Property(e => e.IPEnd)
+                .IsRequired()
+                .HasColumnName("ip_end")
+                .HasColumnType("BLOB");
+
+            entity.Property(e => e.Continent)
+                .IsRequired()
+                .HasColumnName("continent")
+                .HasColumnType("TEXT")
+                .HasMaxLength(2);
+
+            entity.Property(e => e.Country)
+                .IsRequired()
+                .HasColumnName("country")
+                .HasColumnType("TEXT")
+                .HasMaxLength(2);
+
+            entity.Property(e => e.StateProvCode)
+                .HasColumnName("stateprov_code")
+                .HasColumnType("TEXT")
+                .HasMaxLength(15);
+
+            entity.Property(e => e.StateProv)
+                .IsRequired()
+                .HasColumnName("stateprov")
+                .HasColumnType("TEXT")
+                .HasMaxLength(80);
+
+            entity.Property(e => e.District)
+                .IsRequired()
+                .HasColumnName("district")
+                .HasColumnType("TEXT")
+                .HasMaxLength(80);
+
+            entity.Property(e => e.City)
+                .IsRequired()
+                .HasColumnName("city")
+                .HasColumnType("TEXT")
+                .HasMaxLength(80);
+
+            entity.Property(e => e.ZipCode)
+                .HasColumnName("zipcode")
+                .HasColumnType("TEXT")
+                .HasMaxLength(20);
+
+            entity.Property(e => e.Latitude)
+                .IsRequired()
+                .HasColumnName("latitude")
+                .HasColumnType("REAL");
+
+            entity.Property(e => e.Longitude)
+                .IsRequired()
+                .HasColumnName("longitude")
+                .HasColumnType("REAL");
+
+            entity.Property(e => e.GeonameId)
+                .IsRequired(false)
+                .HasColumnName("geoname_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.TimezoneOffset)
+                .IsRequired()
+                .HasColumnName("timezone_offset")
+                .HasColumnType("REAL");
+
+            entity.Property(e => e.TimezoneName)
+                .IsRequired()
+                .HasColumnName("timezone_name")
+                .HasColumnType("TEXT")
+                .HasMaxLength(64);
+
+            entity.Property(e => e.WeatherCode)
+                .IsRequired()
+                .HasColumnName("weather_code")
+                .HasColumnType("TEXT")
+                .HasMaxLength(10);
+        });
     }
 }

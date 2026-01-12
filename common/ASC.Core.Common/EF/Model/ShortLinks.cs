@@ -43,7 +43,8 @@ public static class ShortLinksExtension
         modelBuilder.Entity<ShortLink>().Navigation(e => e.Tenant).AutoInclude(false);
         modelBuilder
             .Add(MySqlAddShortLinks, Provider.MySql)
-            .Add(PgSqlAddShortLinks, Provider.PostgreSql);
+            .Add(PgSqlAddShortLinks, Provider.PostgreSql)
+            .Add(SqliteAddShortLinks, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -131,6 +132,43 @@ public static class ShortLinksExtension
                     .WithMany()
                     .HasForeignKey(e => e.TenantId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
+
+        public void SqliteAddShortLinks()
+        {
+            modelBuilder.Entity<ShortLink>(entity =>
+            {
+                entity.ToTable("short_links");
+
+                entity.HasKey(e => e.Id);
+
+                entity.HasIndex(e => e.Short)
+                    .IsUnique();
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("IX_short_links_tenant_id");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Short)
+                    .HasColumnName("short")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(15)
+                    .IsRequired(false);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER")
+                    .IsRequired()
+                    .HasDefaultValue(-1);
+
+                entity.Property(e => e.Link)
+                    .HasColumnName("link")
+                    .HasColumnType("TEXT")
+                    .IsRequired(false);
             });
         }
     }

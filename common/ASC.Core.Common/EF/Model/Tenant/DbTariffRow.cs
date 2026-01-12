@@ -50,7 +50,8 @@ public static class DbTariffRowExtension
 
         modelBuilder
             .Add(MySqlAddDbTariffRow, Provider.MySql)
-            .Add(PgSqlAddDbTariffRow, Provider.PostgreSql);
+            .Add(PgSqlAddDbTariffRow, Provider.PostgreSql)
+            .Add(SqliteAddDbTariffRow, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -130,6 +131,44 @@ public static class DbTariffRowExtension
                 entity.Property(e => e.NextQuantity)
                     .HasColumnName("next_quantity")
                     .HasColumnType("integer")
+                    .IsRequired(false)
+                    .HasDefaultValue(null);
+            });
+        }
+
+        public void SqliteAddDbTariffRow()
+        {
+            modelBuilder.Entity<DbTariffRow>(entity =>
+            {
+                entity.ToTable("tenants_tariffrow");
+
+                entity.HasKey(e => new { e.TenantId, e.TariffId, e.Quota });
+
+                entity.Property(e => e.TariffId)
+                    .HasColumnName("tariff_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Quota)
+                    .HasColumnName("quota")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Quantity)
+                    .HasColumnName("quantity")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.DueDate)
+                    .HasColumnName("due_date")
+                    .HasColumnType("TEXT")
+                    .IsRequired(false)
+                    .HasDefaultValue(null);
+
+                entity.Property(e => e.NextQuantity)
+                    .HasColumnName("next_quantity")
+                    .HasColumnType("INTEGER")
                     .IsRequired(false)
                     .HasDefaultValue(null);
             });

@@ -39,6 +39,7 @@ public static class DbTenantForbidenExtension
         modelBuilder
             .Add(MySqlAddDbTenantForbiden, Provider.MySql)
             .Add(PgSqlAddDbTenantForbiden, Provider.PostgreSql)
+            .Add(SqliteAddDbTenantForbiden, Provider.Sqlite)
             .HasData(
             new DbTenantForbiden { Address = "controlpanel" },
             new DbTenantForbiden { Address = "localhost" },
@@ -53,40 +54,53 @@ public static class DbTenantForbidenExtension
         return modelBuilder;
     }
 
-    extension(ModelBuilder modelBuilder)
+    public static void MySqlAddDbTenantForbiden(this ModelBuilder modelBuilder)
     {
-        public void MySqlAddDbTenantForbiden()
+        modelBuilder.Entity<DbTenantForbiden>(entity =>
         {
-            modelBuilder.Entity<DbTenantForbiden>(entity =>
-            {
-                entity.HasKey(e => e.Address)
-                    .HasName("PRIMARY");
+            entity.HasKey(e => e.Address)
+                .HasName("PRIMARY");
 
-                entity.ToTable("tenants_forbiden")
-                    .HasCharSet("utf8");
+            entity.ToTable("tenants_forbiden")
+                .HasCharSet("utf8");
 
-                entity.Property(e => e.Address)
-                    .HasColumnName("address")
-                    .HasColumnType("varchar")
-                    .HasCharSet("utf8")
-                    .UseCollation("utf8_general_ci");
-            });
-        }
+            entity.Property(e => e.Address)
+                .HasColumnName("address")
+                .HasColumnType("varchar")
+                .HasCharSet("utf8")
+                .UseCollation("utf8_general_ci");
+        });
+    }
 
-        public void PgSqlAddDbTenantForbiden()
+    public static void PgSqlAddDbTenantForbiden(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbTenantForbiden>(entity =>
         {
-            modelBuilder.Entity<DbTenantForbiden>(entity =>
-            {
-                entity.HasKey(e => e.Address)
-                    .HasName("PK_tenants_forbiden");
+            entity.HasKey(e => e.Address)
+                .HasName("PK_tenants_forbiden");
 
-                entity.ToTable("tenants_forbiden");
+            entity.ToTable("tenants_forbiden");
 
-                entity.Property(e => e.Address)
-                    .HasColumnName("address")
-                    .HasColumnType("varchar")
-                    .IsRequired();
-            });
-        }
+            entity.Property(e => e.Address)
+                .HasColumnName("address")
+                .HasColumnType("varchar")
+                .IsRequired();
+        });
+    }
+
+    public static void SqliteAddDbTenantForbiden(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbTenantForbiden>(entity =>
+        {
+            entity.HasKey(e => e.Address);
+
+            entity.ToTable("tenants_forbiden");
+
+            entity.Property(e => e.Address)
+                .HasColumnName("address")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50)
+                .IsRequired();
+        });
     }
 }

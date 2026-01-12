@@ -74,7 +74,8 @@ public static class DbTenantPartnerExtension
     {
         modelBuilder
             .Add(MySqlAddDbTenantPartner, Provider.MySql)
-            .Add(PgSqlAddDbTenantPartner, Provider.PostgreSql);
+            .Add(PgSqlAddDbTenantPartner, Provider.PostgreSql)
+            .Add(SqliteAddDbTenantPartner, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -147,6 +148,38 @@ public static class DbTenantPartnerExtension
                     .HasMaxLength(36);
             });
 
+        }
+
+        public void SqliteAddDbTenantPartner()
+        {
+            modelBuilder.Entity<DbTenantPartner>().Navigation(e => e.Tenant).AutoInclude(false);
+
+            modelBuilder.Entity<DbTenantPartner>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId });
+
+                entity.ToTable("tenants_partners");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER")
+                    .ValueGeneratedNever();
+
+                entity.Property(e => e.AffiliateId)
+                    .HasColumnName("affiliate_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.Campaign)
+                    .HasColumnName("campaign")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.PartnerId)
+                    .HasColumnName("partner_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+            });
         }
     }
 }

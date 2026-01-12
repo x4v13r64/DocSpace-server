@@ -1,4 +1,4 @@
-// (c) Copyright Ascensio System SIA 2009-2025
+﻿// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -48,7 +48,8 @@ public static class FilesAuditReferenceExtension
 
         modelBuilder
             .Add(MySqlAddFilesAuditReference, Provider.MySql)
-            .Add(PgSqlAddFilesAuditReference, Provider.PostgreSql);
+            .Add(PgSqlAddFilesAuditReference, Provider.PostgreSql)
+            .Add(SqliteAddFilesAuditReference, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -98,6 +99,32 @@ public static class FilesAuditReferenceExtension
 
                 entity.Property(e => e.Corrupted)
                     .HasColumnName("corrupted");
+            });
+        }
+
+        public void SqliteAddFilesAuditReference()
+        {
+            modelBuilder.Entity<DbFilesAuditReference>(entity =>
+            {
+                entity.ToTable("files_audit_reference");
+
+                entity.HasKey(e => new { e.EntryId, e.EntryType, e.AuditEventId });
+
+                entity.Property(e => e.EntryId)
+                    .HasColumnName("entry_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryType)
+                    .HasColumnName("entry_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.AuditEventId)
+                    .HasColumnName("audit_event_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Corrupted)
+                    .HasColumnName("corrupted")
+                    .HasColumnType("INTEGER");
             });
         }
     }

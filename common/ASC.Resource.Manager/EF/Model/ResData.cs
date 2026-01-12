@@ -54,7 +54,8 @@ public static class ResDataExtension
     {
         modelBuilder
             .Add(MySqlAddResData, Provider.MySql)
-            .Add(PgSqlAddResData, Provider.PostgreSql);
+            .Add(PgSqlAddResData, Provider.PostgreSql)
+            .Add(SqliteAddResData, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -194,6 +195,78 @@ public static class ResDataExtension
 
             entity.Property(e => e.TimeChanges)
                 .HasColumnName("timeChanges")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+    }
+
+    public static void SqliteAddResData(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResData>(entity =>
+        {
+            entity.HasKey(e => new { e.FileId, e.CultureTitle, e.Title });
+
+            entity.HasAlternateKey(e => e.Id).HasName("id");
+
+            entity.ToTable("res_data");
+
+            entity.HasIndex(e => e.CultureTitle)
+                .HasDatabaseName("resources_FK2");
+
+            entity.HasIndex(e => e.TimeChanges)
+                .HasDatabaseName("dateIndex");
+
+            entity.Property(e => e.FileId)
+                .HasColumnName("fileid")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.CultureTitle)
+                .HasColumnName("cultureTitle")
+                .HasColumnType("TEXT")
+                .HasMaxLength(20);
+
+            entity.Property(e => e.Title)
+                .HasColumnName("title")
+                .HasColumnType("TEXT")
+                .HasMaxLength(120);
+
+            entity.Property(e => e.AuthorLogin)
+                .IsRequired()
+                .HasColumnName("authorLogin")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50)
+                .HasDefaultValue("Console");
+
+            entity.Property(e => e.Description)
+                .HasColumnName("description")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.Flag)
+                .HasColumnName("flag")
+                .HasColumnType("INTEGER")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("INTEGER")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.Link)
+                .HasColumnName("link")
+                .HasColumnType("TEXT")
+                .HasMaxLength(120);
+
+            entity.Property(e => e.ResourceType)
+                .HasColumnName("resourceType")
+                .HasColumnType("TEXT")
+                .HasMaxLength(20);
+
+            entity.Property(e => e.TextValue)
+                .HasColumnName("textValue")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.TimeChanges)
+                .HasColumnName("timeChanges")
+                .HasColumnType("TEXT")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
     }

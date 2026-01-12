@@ -44,7 +44,8 @@ public static class ResAuthorsFileExtension
     {
         modelBuilder
             .Add(MySqlAddResAuthorsFile, Provider.MySql)
-            .Add(PgSqlAddResAuthorsFile, Provider.PostgreSql);
+            .Add(PgSqlAddResAuthorsFile, Provider.PostgreSql)
+            .Add(SqliteAddResAuthorsFile, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -94,6 +95,33 @@ public static class ResAuthorsFileExtension
             entity.Property(e => e.FileId).HasColumnName("fileid");
 
             entity.Property(e => e.WriteAccess).HasColumnName("writeAccess");
+        });
+    }
+
+    public static void SqliteAddResAuthorsFile(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResAuthorsFile>(entity =>
+        {
+            entity.HasKey(e => new { e.AuthorLogin, e.FileId });
+
+            entity.ToTable("res_authorsfile");
+
+            entity.HasIndex(e => e.FileId)
+                .HasDatabaseName("res_authorsfile_FK2");
+
+            entity.Property(e => e.AuthorLogin)
+                .HasColumnName("authorLogin")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50);
+
+            entity.Property(e => e.FileId)
+                .HasColumnName("fileid")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.WriteAccess)
+                .HasColumnName("writeAccess")
+                .HasColumnType("INTEGER")
+                .IsRequired(false);
         });
     }
 }

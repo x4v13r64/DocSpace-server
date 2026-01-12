@@ -208,6 +208,7 @@ public static class DbTenantExtension
             .AddDbTenantPartner()
             .Add(MySqlAddDbTenant, Provider.MySql)
             .Add(PgSqlAddDbTenant, Provider.PostgreSql)
+            .Add(SqliteAddDbTenant, Provider.Sqlite)
             .HasData(
             new DbTenant
             {
@@ -456,6 +457,125 @@ public static class DbTenantExtension
                 entity.Property(e => e.Version_Changed)
                     .HasColumnName("version_changed")
                     .HasColumnType("timestamptz");
+
+                entity.Ignore(c => c.StatusChangedHack);
+                entity.Ignore(c => c.VersionChanged);
+
+                entity.HasOne(r => r.Partner)
+                    .WithOne(r => r.Tenant)
+                    .HasPrincipalKey<DbTenant>(r => new { r.Id });
+            });
+        }
+
+        public void SqliteAddDbTenant()
+        {
+            modelBuilder.Entity<DbTenant>(entity =>
+            {
+                entity.ToTable("tenants_tenants");
+
+                entity.HasIndex(e => e.LastModified)
+                    .HasDatabaseName("last_modified");
+
+                entity.HasIndex(e => e.MappedDomain)
+                    .HasDatabaseName("mappeddomain");
+
+                entity.HasIndex(e => e.Version)
+                    .HasDatabaseName("version");
+
+                entity.HasIndex(e => e.Alias)
+                    .HasDatabaseName("alias")
+                    .IsUnique();
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Alias)
+                    .IsRequired()
+                    .HasColumnName("alias")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Calls)
+                    .HasColumnName("calls")
+                    .HasDefaultValue(1)
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.CreationDateTime)
+                    .HasColumnName("creationdatetime")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Industry)
+                    .HasColumnName("industry")
+                    .IsRequired()
+                    .HasDefaultValue(0)
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Language)
+                    .IsRequired()
+                    .HasColumnName("language")
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("en-US")
+                    .HasMaxLength(10);
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.MappedDomain)
+                    .HasColumnName("mappeddomain")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.OwnerId)
+                    .HasColumnName("owner_id")
+                    .HasColumnType("TEXT")
+                    .IsRequired(false);
+
+                entity.Property(e => e.PaymentId)
+                    .HasColumnName("payment_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(38);
+
+                entity.Property(e => e.Status)
+                    .HasColumnName("status")
+                    .IsRequired()
+                    .HasDefaultValue(0)
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.StatusChanged)
+                    .HasColumnName("statuschanged")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TimeZone)
+                    .HasColumnName("timezone")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.TrustedDomainsRaw)
+                    .HasColumnName("trusteddomains")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(1024);
+
+                entity.Property(e => e.TrustedDomainsEnabled)
+                    .HasColumnName("trusteddomainsenabled")
+                    .HasDefaultValue(0)
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Version)
+                    .HasColumnName("version")
+                    .HasDefaultValue(2)
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Version_Changed)
+                    .HasColumnName("version_changed")
+                    .HasColumnType("TEXT");
 
                 entity.Ignore(c => c.StatusChangedHack);
                 entity.Ignore(c => c.VersionChanged);

@@ -49,7 +49,8 @@ public static class AccountLinksExtension
     {
         modelBuilder
             .Add(MySqlAddAccountLinks, Provider.MySql)
-            .Add(PgSqlAddAccountLinks, Provider.PostgreSql);
+            .Add(PgSqlAddAccountLinks, Provider.PostgreSql)
+            .Add(SqliteAddAccountLinks, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -137,6 +138,43 @@ public static class AccountLinksExtension
                     .HasMaxLength(60);
             });
 
+        }
+
+        public void SqliteAddAccountLinks()
+        {
+            modelBuilder.Entity<AccountLinks>(entity =>
+            {
+                entity.HasKey(e => new { e.Id, e.UId });
+
+                entity.ToTable("account_links");
+
+                entity.HasIndex(e => e.UId)
+                    .HasDatabaseName("ix_account_links_uid");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.UId)
+                    .HasColumnName("uid")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.Linked)
+                    .HasColumnName("linked")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Profile)
+                    .IsRequired()
+                    .HasColumnName("profile")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Provider)
+                    .HasColumnName("provider")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(60);
+            });
         }
     }
 }

@@ -1,4 +1,4 @@
-// (c) Copyright Ascensio System SIA 2009-2024
+﻿// (c) Copyright Ascensio System SIA 2009-2024
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -58,7 +58,8 @@ public static class DbApiKeyExtension
 
         return modelBuilder
             .Add(MySqlAddDbApiKeys, Provider.MySql)
-            .Add(PgSqlAddDbApiKeys, Provider.PostgreSql);
+            .Add(PgSqlAddDbApiKeys, Provider.PostgreSql)
+            .Add(SqliteAddDbApiKeys, Provider.Sqlite);
     }
 
     extension(ModelBuilder modelBuilder)
@@ -204,6 +205,69 @@ public static class DbApiKeyExtension
                     .HasForeignKey(e => e.TenantId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+            });
+        }
+
+        private void SqliteAddDbApiKeys()
+        {
+            modelBuilder.Entity<ApiKey>(entity =>
+            {
+                entity.HasKey(e => new { e.Id });
+
+                entity.ToTable("core_user_api_key");
+
+                entity.HasIndex(a => new { a.TenantId, a.HashedKey })
+                    .HasDatabaseName("hashed_key");
+
+                entity.HasIndex(a => a.ExpiresAt)
+                    .HasDatabaseName("expires_at");
+
+                entity.Property(e => e.Name)
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .IsRequired();
+
+                entity.Property(e => e.KeyPostfix)
+                    .HasColumnName("key_postfix")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(4)
+                    .IsRequired();
+
+                entity.Property(e => e.HashedKey)
+                    .HasColumnName("hashed_key")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .IsRequired();
+
+                entity.Property(e => e.Permissions)
+                    .HasColumnName("permissions")
+                    .HasConversion(
+                        v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                        v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions)null));
+
+                entity.Property(e => e.LastUsed)
+                    .HasColumnName("last_used")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreateOn)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.CreateBy)
+                    .HasColumnName("create_by")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.ExpiresAt)
+                    .HasColumnName("expires_at")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
             });
         }
     }

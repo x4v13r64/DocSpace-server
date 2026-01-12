@@ -49,7 +49,8 @@ public static class TelegramUsersExtension
 
         modelBuilder
             .Add(MySqlAddTelegramUsers, Provider.MySql)
-            .Add(PgSqlAddTelegramUsers, Provider.PostgreSql);
+            .Add(PgSqlAddTelegramUsers, Provider.PostgreSql)
+            .Add(SqliteAddTelegramUsers, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -122,6 +123,39 @@ public static class TelegramUsersExtension
                     .HasColumnType("char(35)");
             });
 
+        }
+
+        public void SqliteAddTelegramUsers()
+        {
+            modelBuilder.Entity<TelegramUser>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.PortalUserId });
+
+                entity.ToTable("telegram_users");
+
+                entity.HasIndex(e => e.TelegramUserId)
+                    .HasDatabaseName("ix_telegram_user_id");
+
+                entity.HasIndex(e => e.TelegramUsername)
+                    .HasDatabaseName("ix_telegram_username");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.PortalUserId)
+                    .HasColumnName("portal_user_id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TelegramUserId)
+                    .HasColumnName("telegram_user_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.TelegramUsername)
+                    .HasColumnName("telegram_username")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(35);
+            });
         }
     }
 }

@@ -47,7 +47,8 @@ public static class ResAuthorsExtension
     {
         modelBuilder
             .Add(MySqlAddResAuthors, Provider.MySql)
-            .Add(PgSqlAddResAuthors, Provider.PostgreSql);
+            .Add(PgSqlAddResAuthors, Provider.PostgreSql)
+            .Add(SqliteAddResAuthors, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -115,4 +116,41 @@ public static class ResAuthorsExtension
                 .HasMaxLength(50);
         });
     }
+    public static void SqliteAddResAuthors(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResAuthors>(entity =>
+        {
+            entity.HasKey(e => e.Login);
+
+            entity.ToTable("res_authors");
+
+            entity.Property(e => e.Login)
+                .HasColumnName("login")
+                .HasColumnType("TEXT")
+                .HasMaxLength(150);
+
+            entity.Property(e => e.IsAdmin)
+                .HasColumnName("isAdmin")
+                .HasColumnType("INTEGER")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.LastVisit)
+                .HasColumnName("lastVisit")
+                .HasColumnType("TEXT")
+                .IsRequired(false)
+                .HasDefaultValue(null);
+
+            entity.Property(e => e.Online)
+                .HasColumnName("online")
+                .HasColumnType("INTEGER")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.Password)
+                .IsRequired()
+                .HasColumnName("password")
+                .HasColumnType("TEXT")
+                .HasMaxLength(50);
+        });
+    }
+}
 }

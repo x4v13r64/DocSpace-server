@@ -47,7 +47,8 @@ public static class ResReserveExtension
     {
         modelBuilder
             .Add(MySqlAddResReserve, Provider.MySql)
-            .Add(PgSqlAddResReserve, Provider.PostgreSql);
+            .Add(PgSqlAddResReserve, Provider.PostgreSql)
+            .Add(SqliteAddResReserve, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -122,6 +123,49 @@ public static class ResReserveExtension
                 .ValueGeneratedOnAdd();
 
             entity.Property(e => e.TextValue).HasColumnName("textValue");
+        });
+    }
+
+    public static void SqliteAddResReserve(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ResReserve>(entity =>
+        {
+            entity.HasKey(e => new { e.FileId, e.Title, e.CultureTitle });
+
+            entity.HasAlternateKey(e => e.Id).HasName("id");
+
+            entity.ToTable("res_reserve");
+
+            entity.HasIndex(e => e.CultureTitle)
+                .HasDatabaseName("resources_FK2");
+
+            entity.Property(e => e.FileId)
+                .HasColumnName("fileid")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.Title)
+                .HasColumnName("title")
+                .HasColumnType("TEXT")
+                .HasMaxLength(120);
+
+            entity.Property(e => e.CultureTitle)
+                .HasColumnName("cultureTitle")
+                .HasColumnType("TEXT")
+                .HasMaxLength(20);
+
+            entity.Property(e => e.Flag)
+                .HasColumnName("flag")
+                .HasColumnType("INTEGER")
+                .HasDefaultValue(0);
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("INTEGER")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.TextValue)
+                .HasColumnName("textValue")
+                .HasColumnType("TEXT");
         });
     }
 }
