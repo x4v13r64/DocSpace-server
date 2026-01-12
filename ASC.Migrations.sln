@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.2.32616.157
@@ -32,6 +32,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ASC.Migrations.PostgreSql.SaaS", "migrations\postgre\SaaS\ASC.Migrations.PostgreSql.SaaS.csproj", "{50A3CFE6-F7A3-49FB-B801-70E793BC8B5A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ASC.Migrations.PostgreSql.Standalone", "migrations\postgre\Standalone\ASC.Migrations.PostgreSql.Standalone.csproj", "{46AF60C1-EEA6-4C0F-8C02-1B74A8C9720F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ASC.Migrations.Sqlite.Standalone", "migrations\sqlite\Standalone\ASC.Migrations.Sqlite.Standalone.csproj", "{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -99,6 +101,14 @@ Global
 		{46AF60C1-EEA6-4C0F-8C02-1B74A8C9720F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{46AF60C1-EEA6-4C0F-8C02-1B74A8C9720F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{46AF60C1-EEA6-4C0F-8C02-1B74A8C9720F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B2E5F3A-1D4C-4A7E-9F2B-3C8D6E9A5B7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B2E5F3A-1D4C-4A7E-9F2B-3C8D6E9A5B7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B2E5F3A-1D4C-4A7E-9F2B-3C8D6E9A5B7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B2E5F3A-1D4C-4A7E-9F2B-3C8D6E9A5B7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

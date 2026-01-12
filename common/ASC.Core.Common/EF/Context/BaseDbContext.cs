@@ -51,6 +51,7 @@ public class InstallerOptionsAction(string region, string nameConnectionString)
         {
             "MySql.Data.MySqlClient" => Provider.MySql,
             "Npgsql" => Provider.PostgreSql,
+            "Microsoft.Data.Sqlite" => Provider.Sqlite,
             _ => Provider.MySql
         };
 
@@ -74,6 +75,16 @@ public class InstallerOptionsAction(string region, string nameConnectionString)
             case Provider.PostgreSql:
                 optionsBuilder.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
                 optionsBuilder.UseNpgsql(connectionString.ConnectionString, providerOptions =>
+                {
+                    if (!string.IsNullOrEmpty(migrateAssembly))
+                    {
+                        providerOptions.MigrationsAssembly(migrateAssembly);
+                    }
+                });
+                break;
+            case Provider.Sqlite:
+                optionsBuilder.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+                optionsBuilder.UseSqlite(connectionString.ConnectionString, providerOptions =>
                 {
                     if (!string.IsNullOrEmpty(migrateAssembly))
                     {

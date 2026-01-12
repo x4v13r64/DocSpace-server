@@ -100,6 +100,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASC.AI", "products\ASC.AI\S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASC.AI.Service", "products\ASC.AI\Service\ASC.AI.Service.csproj", "{91B8E070-9067-4198-9619-1157E2559106}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASC.Migrations.Sqlite.Standalone", "migrations\sqlite\Standalone\ASC.Migrations.Sqlite.Standalone.csproj", "{E330D1AF-4DFB-4238-98A0-27C03DA8141E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -278,6 +280,10 @@ Global
 		{91B8E070-9067-4198-9619-1157E2559106}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{91B8E070-9067-4198-9619-1157E2559106}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{91B8E070-9067-4198-9619-1157E2559106}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E330D1AF-4DFB-4238-98A0-27C03DA8141E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E330D1AF-4DFB-4238-98A0-27C03DA8141E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E330D1AF-4DFB-4238-98A0-27C03DA8141E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E330D1AF-4DFB-4238-98A0-27C03DA8141E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -291,5 +297,6 @@ Global
 		{4649AA5D-431E-4DFA-8F54-2A9F921AD66B} = {5C4C0F61-4FAA-44F3-BB64-25F6D3AB1FA1}
 		{80C02200-492A-4102-903C-2C5CB24ABA48} = {5C4C0F61-4FAA-44F3-BB64-25F6D3AB1FA1}
 		{1A086922-36A5-4E1D-9CC7-96232126DFB7} = {5C4C0F61-4FAA-44F3-BB64-25F6D3AB1FA1}
+		{E330D1AF-4DFB-4238-98A0-27C03DA8141E} = {5C4C0F61-4FAA-44F3-BB64-25F6D3AB1FA1}
 	EndGlobalSection
 EndGlobal
