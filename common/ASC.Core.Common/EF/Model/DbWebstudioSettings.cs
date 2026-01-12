@@ -51,6 +51,7 @@ public static class WebstudioSettingsExtension
         modelBuilder
             .Add(MySqlAddWebstudioSettings, Provider.MySql)
             .Add(PgSqlAddWebstudioSettings, Provider.PostgreSql)
+            .Add(SqliteAddWebstudioSettings, Provider.Sqlite)
             .HasData(
             new DbWebstudioSettings
             {
@@ -134,6 +135,41 @@ public static class WebstudioSettingsExtension
                 entity.Property(e => e.LastModified)
                     .HasColumnName("last_modified")
                     .HasColumnType("timestamptz");
+            });
+        }
+
+        public void SqliteAddWebstudioSettings()
+        {
+            modelBuilder.Entity<DbWebstudioSettings>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.Id, e.UserId })
+                    .HasName("PK_webstudio_settings");
+
+                entity.ToTable("webstudio_settings");
+
+                entity.HasIndex(e => e.Id)
+                    .HasDatabaseName("IX_webstudio_settings_Id");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Data)
+                    .IsRequired()
+                    .HasColumnName("data")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
             });
         }
     }

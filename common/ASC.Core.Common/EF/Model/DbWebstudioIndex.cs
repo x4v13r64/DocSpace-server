@@ -43,7 +43,8 @@ public static class DbWebstudioIndexExtension
     {
         modelBuilder
             .Add(MySqlAddDbWebstudioIndex, Provider.MySql)
-            .Add(PgSqlAddDbWebstudioIndex, Provider.PostgreSql);
+            .Add(PgSqlAddDbWebstudioIndex, Provider.PostgreSql)
+            .Add(SqliteAddDbWebstudioIndex, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -88,6 +89,27 @@ public static class DbWebstudioIndexExtension
                 entity.Property(e => e.LastModified)
                     .HasColumnName("last_modified")
                     .HasColumnType("timestamptz");
+            });
+
+        }
+
+        public void SqliteAddDbWebstudioIndex()
+        {
+            modelBuilder.Entity<DbWebstudioIndex>(entity =>
+            {
+                entity.HasKey(e => e.IndexName)
+                    .HasName("pk_webstudio_index");
+
+                entity.ToTable("webstudio_index");
+
+                entity.Property(e => e.IndexName)
+                    .HasColumnName("index_name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
             });
 
         }

@@ -20,7 +20,7 @@ public static class IdentityConsentScopeExtension
         modelBuilder
             .Add(MySqlAddIdentityConsentScope, Provider.MySql)
             .Add(PgSqlAddIdentityConsentScope, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityConsentScope, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -102,6 +102,35 @@ public static class IdentityConsentScopeExtension
                     .WithMany(p => p.IdentityConsentScopes)
                     .HasForeignKey(d => d.Scopes)
                     .HasConstraintName("fk_identity_consent_scopes_scopes");
+            });
+        }
+
+        public void SqliteAddIdentityConsentScope()
+        {
+            modelBuilder.Entity<IdentityConsentScope>(entity =>
+            {
+                entity.HasKey(e => new { e.PrincipalId, e.RegisteredClientId, e.Scopes });
+
+                entity.ToTable("identity_consent_scopes");
+
+                entity.Property(e => e.PrincipalId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.RegisteredClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.Scopes)
+                    .HasColumnType("TEXT");
+
+                entity.HasOne(d => d.Consent)
+                    .WithMany(p => p.IdentityConsentScopes)
+                    .HasForeignKey(d => new { d.PrincipalId, d.RegisteredClientId });
+
+                entity.HasOne(d => d.ScopeNameNavigation)
+                    .WithMany(p => p.IdentityConsentScopes)
+                    .HasForeignKey(d => d.Scopes);
             });
         }
     }

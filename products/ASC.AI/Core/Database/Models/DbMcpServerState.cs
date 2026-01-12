@@ -45,7 +45,13 @@ public static class DbMcpServerStateExtensions
     public static ModelBuilderWrapper AddDbMcpServerStates(this ModelBuilderWrapper modelBuilder)
     {
         modelBuilder.Entity<DbMcpServerState>().Navigation(e => e.Tenant).AutoInclude(false);
-        return modelBuilder.Add(MySqlAddMcpServerStates, ASC.Core.Common.EF.Provider.MySql);
+
+        modelBuilder
+            .Add(MySqlAddMcpServerStates, ASC.Core.Common.EF.Provider.MySql)
+            .Add(PgSqlAddMcpServerStates, ASC.Core.Common.EF.Provider.PostgreSql)
+            .Add(SqliteAddMcpServerStates, ASC.Core.Common.EF.Provider.Sqlite);
+
+        return modelBuilder;
     }
 
     private static void MySqlAddMcpServerStates(ModelBuilder modelBuilder)
@@ -58,7 +64,7 @@ public static class DbMcpServerStateExtensions
 
             entity.HasKey(e => new { e.TenantId, e.ServerId })
                 .HasName("PRIMARY");
-            
+
             entity.Property(e => e.TenantId)
                 .HasColumnName("tenant_id");
 
@@ -67,9 +73,55 @@ public static class DbMcpServerStateExtensions
                 .HasColumnType("char(36)")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
-            
+
             entity.Property(e => e.Enabled)
                 .HasColumnName("enabled");
+        });
+    }
+
+    private static void PgSqlAddMcpServerStates(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbMcpServerState>(entity =>
+        {
+            entity.ToTable("ai_mcp_server_states");
+
+            entity.HasKey(e => new { e.TenantId, e.ServerId })
+                .HasName("PK_ai_mcp_server_states");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("integer");
+
+            entity.Property(e => e.ServerId)
+                .HasColumnName("id")
+                .HasColumnType("uuid");
+
+            entity.Property(e => e.Enabled)
+                .HasColumnName("enabled")
+                .HasColumnType("boolean");
+        });
+    }
+
+    private static void SqliteAddMcpServerStates(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbMcpServerState>(entity =>
+        {
+            entity.ToTable("ai_mcp_server_states");
+
+            entity.HasKey(e => new { e.TenantId, e.ServerId })
+                .HasName("PK_ai_mcp_server_states");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.ServerId)
+                .HasColumnName("id")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.Enabled)
+                .HasColumnName("enabled")
+                .HasColumnType("INTEGER");
         });
     }
 }

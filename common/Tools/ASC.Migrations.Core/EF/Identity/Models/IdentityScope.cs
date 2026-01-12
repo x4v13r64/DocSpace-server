@@ -18,7 +18,7 @@ public static class IdentityScopeExtension
         modelBuilder
             .Add(MySqlAddIdentityScope, Provider.MySql)
             .Add(PgSqlAddIdentityScope, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityScope, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -146,6 +146,39 @@ public static class IdentityScopeExtension
 
                 entity.HasData(new IdentityScope { Name = "rooms:read", Group = "rooms", Type = "read" });
 
+                entity.HasData(new IdentityScope { Name = "rooms:write", Group = "rooms", Type = "write" });
+            });
+        }
+
+        public void SqliteAddIdentityScope()
+        {
+            modelBuilder.Entity<IdentityScope>(entity =>
+            {
+                entity.HasKey(e => e.Name);
+
+                entity.ToTable("identity_scopes");
+
+                entity.Property(e => e.Name)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Group)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .IsRequired();
+
+                entity.Property(e => e.Type)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .IsRequired();
+
+                entity.HasData(new IdentityScope { Name = "accounts:read", Group = "accounts", Type = "read" });
+                entity.HasData(new IdentityScope { Name = "accounts:write", Group = "accounts", Type = "write" });
+                entity.HasData(new IdentityScope { Name = "accounts.self:read", Group = "profiles", Type = "read" });
+                entity.HasData(new IdentityScope { Name = "accounts.self:write", Group = "profiles", Type = "write" });
+                entity.HasData(new IdentityScope { Name = "files:read", Group = "files", Type = "read" });
+                entity.HasData(new IdentityScope { Name = "files:write", Group = "files", Type = "write" });
+                entity.HasData(new IdentityScope { Name = "openid", Group = "openid", Type = "openid" });
+                entity.HasData(new IdentityScope { Name = "rooms:read", Group = "rooms", Type = "read" });
                 entity.HasData(new IdentityScope { Name = "rooms:write", Group = "rooms", Type = "write" });
             });
         }

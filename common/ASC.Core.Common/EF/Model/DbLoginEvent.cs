@@ -59,7 +59,8 @@ public static class LoginEventsExtension
 
         modelBuilder
             .Add(MySqlAddLoginEvents, Provider.MySql)
-            .Add(PgSqlAddLoginEvents, Provider.PostgreSql);
+            .Add(PgSqlAddLoginEvents, Provider.PostgreSql)
+            .Add(SqliteAddLoginEvents, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -197,6 +198,76 @@ public static class LoginEventsExtension
                     .IsRequired()
                     .HasColumnName("user_id")
                     .HasColumnType("uuid");
+            });
+        }
+
+        public void SqliteAddLoginEvents()
+        {
+            modelBuilder.Entity<DbLoginEvent>(entity =>
+            {
+                entity.ToTable("login_events");
+
+                entity.HasIndex(e => e.Date)
+                    .HasDatabaseName("idx_date");
+
+                entity.HasIndex(e => new { e.TenantId, e.UserId })
+                    .HasDatabaseName("idx_tenant_id_user_id");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Action)
+                    .HasColumnName("action")
+                    .HasColumnType("INTEGER")
+                    .IsRequired(false);
+
+                entity.Property(e => e.Browser)
+                    .HasColumnName("browser")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.Date)
+                    .HasColumnName("date")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.DescriptionRaw)
+                    .HasColumnName("description")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(500);
+
+                entity.Property(e => e.Ip)
+                    .HasColumnName("ip")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.Login)
+                    .HasColumnName("login")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.Page)
+                    .HasColumnName("page")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(300);
+
+                entity.Property(e => e.Platform)
+                    .HasColumnName("platform")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Active)
+                    .HasColumnName("active")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.UserId)
+                    .IsRequired()
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT");
             });
         }
     }

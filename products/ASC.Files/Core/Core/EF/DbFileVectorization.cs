@@ -58,8 +58,13 @@ public static class DbFileVectorizationExtension
     public static ModelBuilderWrapper AddDbFileVectorization(this ModelBuilderWrapper modelBuilder)
     {
         modelBuilder.Entity<DbFileVectorization>().Navigation(e => e.Tenant).AutoInclude(false);
-        
-        return modelBuilder.Add(MySqlAddDbFileVectorization, Provider.MySql);
+
+        modelBuilder
+            .Add(MySqlAddDbFileVectorization, Provider.MySql)
+            .Add(PgSqlAddDbFileVectorization, Provider.PostgreSql)
+            .Add(SqliteAddDbFileVectorization, Provider.Sqlite);
+
+        return modelBuilder;
     }
 
     private static void MySqlAddDbFileVectorization(this ModelBuilder modelBuilder)
@@ -87,6 +92,62 @@ public static class DbFileVectorizationExtension
                 .HasColumnType("datetime");
             
             entity.HasIndex(e => new { e.FileId })
+                .HasDatabaseName("IX_file_id");
+        });
+    }
+
+    private static void PgSqlAddDbFileVectorization(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbFileVectorization>(entity =>
+        {
+            entity.ToTable("files_file_vectorization");
+
+            entity.HasKey(e => new { e.TenantId, e.FileId })
+                .HasName("pk_files_file_vectorization");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id");
+
+            entity.Property(e => e.FileId)
+                .HasColumnName("file_id");
+
+            entity.Property(e => e.Status)
+                .HasColumnName("status");
+
+            entity.Property(e => e.UpdatedOn)
+                .HasColumnName("updated_on")
+                .HasColumnType("timestamptz");
+
+            entity.HasIndex(e => e.FileId)
+                .HasDatabaseName("IX_file_id");
+        });
+    }
+
+    private static void SqliteAddDbFileVectorization(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbFileVectorization>(entity =>
+        {
+            entity.ToTable("files_file_vectorization");
+
+            entity.HasKey(e => new { e.TenantId, e.FileId });
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.FileId)
+                .HasColumnName("file_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.Status)
+                .HasColumnName("status")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.UpdatedOn)
+                .HasColumnName("updated_on")
+                .HasColumnType("TEXT");
+
+            entity.HasIndex(e => e.FileId)
                 .HasDatabaseName("IX_file_id");
         });
     }

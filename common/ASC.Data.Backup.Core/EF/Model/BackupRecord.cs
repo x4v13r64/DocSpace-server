@@ -62,7 +62,8 @@ public static class BackupRecordExtension
 
         modelBuilder
             .Add(MySqlAddBackupRecord, Provider.MySql)
-            .Add(PgSqlAddBackupRecord, Provider.PostgreSql);
+            .Add(PgSqlAddBackupRecord, Provider.PostgreSql)
+            .Add(SqliteAddBackupRecord, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -251,6 +252,94 @@ public static class BackupRecordExtension
                     .HasColumnName("paid")
                     .IsRequired()
                     .HasColumnType("boolean");
+            });
+        }
+
+        public void SqliteAddBackupRecord()
+        {
+            modelBuilder.Entity<BackupRecord>(entity =>
+            {
+                entity.ToTable("backup_backup");
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("tenant_id");
+
+                entity.HasIndex(e => e.ExpiresOn)
+                    .HasDatabaseName("expires_on");
+
+                entity.HasIndex(e => e.IsScheduled)
+                    .HasDatabaseName("is_scheduled");
+
+                entity.HasKey(e => new { e.Id })
+                    .HasName("PK_backup_backup");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .IsRequired()
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.IsScheduled)
+                    .IsRequired()
+                    .HasColumnName("is_scheduled")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.StorageType)
+                    .IsRequired()
+                    .HasColumnName("storage_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.StorageBasePath)
+                    .HasColumnName("storage_base_path")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .HasDefaultValueSql("NULL");
+
+                entity.Property(e => e.StoragePath)
+                    .IsRequired()
+                    .HasColumnName("storage_path")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.CreatedOn)
+                    .IsRequired()
+                    .HasColumnName("created_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ExpiresOn)
+                    .HasColumnName("expires_on")
+                    .HasColumnType("TEXT")
+                    .HasDefaultValueSql("'0001-01-01 00:00:00'");
+
+                entity.Property(e => e.StorageParams)
+                    .HasColumnName("storage_params")
+                    .HasColumnType("TEXT")
+                    .HasDefaultValueSql("NULL");
+
+                entity.Property(e => e.Hash)
+                    .IsRequired()
+                    .HasColumnName("hash")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.Removed)
+                    .HasColumnName("removed")
+                    .IsRequired()
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Paid)
+                    .HasColumnName("paid")
+                    .IsRequired()
+                    .HasColumnType("INTEGER");
             });
         }
     }

@@ -18,7 +18,7 @@ public static class IdentityShedlockExtension
         modelBuilder
             .Add(MySqlAddIdentityShedlock, Provider.MySql)
             .Add(PgSqlAddIdentityShedlock, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityShedlock, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -76,6 +76,31 @@ public static class IdentityShedlockExtension
                     .HasMaxLength(255) // Restricting the length
                     .HasColumnName("locked_by")
                     .IsRequired(); // Configuring the column as NOT NULL
+            });
+        }
+
+        public void SqliteAddIdentityShedlock()
+        {
+            modelBuilder.Entity<IdentityShedlock>(entity =>
+            {
+                entity.HasKey(e => e.Name);
+
+                entity.ToTable("identity_shedlock");
+
+                entity.Property(e => e.Name)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.LockUntil)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LockedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LockedBy)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255)
+                    .IsRequired();
             });
         }
     }

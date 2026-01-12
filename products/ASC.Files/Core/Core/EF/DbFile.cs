@@ -98,7 +98,8 @@ public static class DbFileExtension
 
         modelBuilder
             .Add(MySqlAddDbFiles, Provider.MySql)
-            .Add(PgSqlAddDbFiles, Provider.PostgreSql);
+            .Add(PgSqlAddDbFiles, Provider.PostgreSql)
+            .Add(SqliteAddDbFiles, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -341,6 +342,133 @@ public static class DbFileExtension
 
                 entity.Property(e => e.VersionGroup)
                     .HasColumnName("version_group")
+                    .HasDefaultValueSql("1");
+            });
+        }
+
+        public void SqliteAddDbFiles()
+        {
+            modelBuilder.Entity<DbFile>(entity =>
+            {
+                entity.Ignore(r => r.Folders);
+                entity.Ignore(r => r.IndexName);
+                entity.Ignore(r => r.Document);
+
+                entity.HasKey(e => new { e.TenantId, e.Id, e.Version });
+
+                entity.ToTable("files_file");
+
+                entity.HasIndex(e => e.ParentId)
+                    .HasDatabaseName("folder_id");
+
+                entity.HasIndex(e => e.Id)
+                    .HasDatabaseName("id");
+
+                entity.HasIndex(e => e.ModifiedOn)
+                    .HasDatabaseName("modified_on");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId, e.Title })
+                    .HasDatabaseName("tenant_id_folder_id_title");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId, e.ModifiedOn })
+                    .HasDatabaseName("tenant_id_folder_id_modified_on");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId, e.ContentLength })
+                    .HasDatabaseName("tenant_id_folder_id_content_length");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Version)
+                    .HasColumnName("version")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Category)
+                    .HasColumnName("category")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Changes)
+                    .HasColumnName("changes")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Comment)
+                    .HasColumnName("comment")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.ContentLength)
+                    .HasColumnName("content_length")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ConvertedType)
+                    .HasColumnName("converted_type")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(10);
+
+                entity.Property(e => e.CreateBy)
+                    .IsRequired()
+                    .HasColumnName("create_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreateOn)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CurrentVersion)
+                    .HasColumnName("current_version")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ThumbnailStatus)
+                    .HasColumnName("thumb")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Encrypted)
+                    .HasColumnName("encrypted")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.FileStatus)
+                    .HasColumnName("file_status")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ParentId)
+                    .HasColumnName("folder_id")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Forcesave)
+                    .HasColumnName("forcesave")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ModifiedBy)
+                    .IsRequired()
+                    .HasColumnName("modified_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ModifiedOn)
+                    .HasColumnName("modified_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Title)
+                    .IsRequired()
+                    .HasColumnName("title")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(400);
+
+                entity.Property(e => e.VersionGroup)
+                    .HasColumnName("version_group")
+                    .HasColumnType("INTEGER")
                     .HasDefaultValueSql("1");
             });
         }

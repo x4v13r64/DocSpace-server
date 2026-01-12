@@ -48,7 +48,7 @@ public static class IdentityClientExtension
         modelBuilder
             .Add(MySqlAddIdentityClient, Provider.MySql)
             .Add(PgSqlAddIdentityClient, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityClient, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -219,6 +219,86 @@ public static class IdentityClientExtension
 
                 entity.HasIndex(e => e.TenantId)
                     .HasDatabaseName("ix_identity_client_tenant_id");
+            });
+        }
+
+        public void SqliteAddIdentityClient()
+        {
+            modelBuilder.Entity<IdentityClient>(entity =>
+            {
+                entity.HasKey(e => e.ClientId);
+
+                entity.ToTable("identity_clients");
+
+                entity.Property(e => e.ClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36)
+                    .IsRequired();
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.ClientSecret)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.Name)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.Description)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Logo)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.WebsiteUrl)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TermsUrl)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.PolicyUrl)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LogoutRedirectUri)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IsPublic)
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.IsEnabled)
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("1");
+
+                entity.Property(e => e.IsInvalidated)
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.CreatedOn)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreatedBy)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.ModifiedOn)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ModifiedBy)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.Version)
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.HasOne(e => e.Tenant)
+                    .WithMany()
+                    .HasForeignKey(e => e.TenantId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

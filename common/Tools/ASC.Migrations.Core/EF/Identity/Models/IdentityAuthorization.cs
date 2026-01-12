@@ -70,7 +70,8 @@ public static class IdentityExtension
 
         modelBuilder
             .Add(MySqlAddIdentity, Provider.MySql)
-            .Add(PgSqlAddIdentity, Provider.PostgreSql);
+            .Add(PgSqlAddIdentity, Provider.PostgreSql)
+            .Add(SqliteAddIdentity, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -286,6 +287,121 @@ public static class IdentityExtension
                     .WithMany()
                     .HasForeignKey(e => e.TenantId)
                     .OnDelete(DeleteBehavior.Cascade); // Example setting, adjust as per requirements.
+            });
+        }
+
+        public void SqliteAddIdentity()
+        {
+            modelBuilder.Entity<IdentityAuthorization>(entity =>
+            {
+                entity.ToTable("identity_authorizations");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Id)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.RegisteredClientId)
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.PrincipalId)
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .IsRequired()
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.State)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(500);
+
+                entity.Property(e => e.Attributes)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AuthorizationGrantType)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.AuthorizedScopes)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AuthorizationCodeValue)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AuthorizationCodeMetadata)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AuthorizationCodeIssuedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AuthorizationCodeExpiresAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AccessTokenType)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.AccessTokenValue)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AccessTokenHash)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AccessTokenScopes)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AccessTokenMetadata)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AccessTokenIssuedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AccessTokenExpiresAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.RefreshTokenValue)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.RefreshTokenHash)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.RefreshTokenMetadata)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.RefreshTokenIssuedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.RefreshTokenExpiresAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IsInvalidated)
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ModifiedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IdTokenValue)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IdTokenClaims)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IdTokenMetadata)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IdTokenIssuedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.IdTokenExpiresAt)
+                    .HasColumnType("TEXT");
+
+                entity.HasOne(e => e.Tenant)
+                    .WithMany()
+                    .HasForeignKey(e => e.TenantId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

@@ -18,7 +18,7 @@ public static class IdentityClientScopeExtension
         modelBuilder
             .Add(MySqlAddIdentityClientScope, Provider.MySql)
             .Add(PgSqlAddIdentityClientScope, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityClientScope, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -91,6 +91,31 @@ public static class IdentityClientScopeExtension
                 entity.HasOne(d => d.ScopeNameNavigation).WithMany()
                     .HasForeignKey(d => d.ScopeName)
                     .HasConstraintName("identity_client_scopes_scope_name_fk");
+            });
+        }
+
+        public void SqliteAddIdentityClientScope()
+        {
+            modelBuilder.Entity<IdentityClientScope>(entity =>
+            {
+                entity
+                    .HasNoKey()
+                    .ToTable("identity_client_scopes");
+
+                entity.Property(e => e.ClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36)
+                    .IsRequired();
+
+                entity.Property(e => e.ScopeName)
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.HasOne(d => d.Client).WithMany()
+                    .HasForeignKey(d => d.ClientId);
+
+                entity.HasOne(d => d.ScopeNameNavigation).WithMany()
+                    .HasForeignKey(d => d.ScopeName);
             });
         }
     }

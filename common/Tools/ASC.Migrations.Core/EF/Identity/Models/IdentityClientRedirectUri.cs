@@ -16,7 +16,7 @@ public static class IdentityClientRedirectUriExtension
         modelBuilder
             .Add(MySqlAddIdentityClientRedirectUri, Provider.MySql)
             .Add(PgSqlAddIdentityClientRedirectUri, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityClientRedirectUri, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -71,6 +71,28 @@ public static class IdentityClientRedirectUriExtension
                 entity.HasOne(d => d.Client).WithMany()
                     .HasForeignKey(d => d.ClientId)
                     .HasConstraintName("identity_client_redirect_uris_fk_client");
+            });
+        }
+
+        public void SqliteAddIdentityClientRedirectUri()
+        {
+            modelBuilder.Entity<IdentityClientRedirectUri>(entity =>
+            {
+                entity
+                    .HasNoKey()
+                    .ToTable("identity_client_redirect_uris");
+
+                entity.Property(e => e.ClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36)
+                    .IsRequired();
+
+                entity.Property(e => e.RedirectUri)
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.HasOne(d => d.Client).WithMany()
+                    .HasForeignKey(d => d.ClientId);
             });
         }
     }

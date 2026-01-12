@@ -45,7 +45,8 @@ public static class DbFileOrderExtension
 
         modelBuilder
             .Add(MySqlAddDbFileOrder, Provider.MySql)
-            .Add(PgSqlAddDbFileOrder, Provider.PostgreSql);
+            .Add(PgSqlAddDbFileOrder, Provider.PostgreSql)
+            .Add(SqliteAddDbFileOrder, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -102,6 +103,39 @@ public static class DbFileOrderExtension
                 entity.Property(e => e.ParentFolderId).HasColumnName("parent_folder_id");
 
                 entity.Property(e => e.Order).HasColumnName("order");
+            });
+        }
+
+        public void SqliteAddDbFileOrder()
+        {
+            modelBuilder.Entity<DbFileOrder>(entity =>
+            {
+                entity.ToTable("files_order");
+
+                entity.HasKey(e => new { e.TenantId, e.EntryId, e.EntryType });
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentFolderId, e.EntryType })
+                    .HasDatabaseName("parent_folder_id");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryId)
+                    .HasColumnName("entry_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryType)
+                    .HasColumnName("entry_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.ParentFolderId)
+                    .HasColumnName("parent_folder_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Order)
+                    .HasColumnName("order")
+                    .HasColumnType("INTEGER");
             });
         }
     }

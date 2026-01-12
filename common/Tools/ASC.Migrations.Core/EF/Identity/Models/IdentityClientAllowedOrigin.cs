@@ -16,7 +16,7 @@ public static class IdentityClientAllowedOriginExtension
         modelBuilder
             .Add(MySqlAddIdentityClientAllowedOrigin, Provider.MySql)
             .Add(PgSqlAddIdentityClientAllowedOrigin, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityClientAllowedOrigin, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -71,6 +71,28 @@ public static class IdentityClientAllowedOriginExtension
                 entity.HasOne(d => d.Client).WithMany()
                     .HasForeignKey(d => d.ClientId)
                     .HasConstraintName("identity_client_allowed_origins_ibfk_1");
+            });
+        }
+
+        public void SqliteAddIdentityClientAllowedOrigin()
+        {
+            modelBuilder.Entity<IdentityClientAllowedOrigin>(entity =>
+            {
+                entity
+                    .HasNoKey()
+                    .ToTable("identity_client_allowed_origins");
+
+                entity.Property(e => e.AllowedOrigin)
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.ClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36)
+                    .IsRequired();
+
+                entity.HasOne(d => d.Client).WithMany()
+                    .HasForeignKey(d => d.ClientId);
             });
         }
     }

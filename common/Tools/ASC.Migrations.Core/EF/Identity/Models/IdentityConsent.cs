@@ -19,7 +19,8 @@ public static class IdentityConsentExtension
     {
         modelBuilder
             .Add(MySqlAddIdentityConsent, Provider.MySql)
-            .Add(PgSqlAddIdentityConsent, Provider.PostgreSql);
+            .Add(PgSqlAddIdentityConsent, Provider.PostgreSql)
+            .Add(SqliteAddIdentityConsent, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -73,6 +74,31 @@ public static class IdentityConsentExtension
                 entity.Property(e => e.ModifiedAt)
                     .HasColumnType("timestamp with time zone") // PostgreSQL equivalent for a timestamp column
                     .HasColumnName("modified_at");
+            });
+        }
+
+        public void SqliteAddIdentityConsent()
+        {
+            modelBuilder.Entity<IdentityConsent>(entity =>
+            {
+                entity.HasKey(e => new { e.PrincipalId, e.RegisteredClientId });
+
+                entity.ToTable("identity_consents");
+
+                entity.Property(e => e.PrincipalId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.RegisteredClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.IsInvalidated)
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ModifiedAt)
+                    .HasColumnType("TEXT");
             });
         }
     }

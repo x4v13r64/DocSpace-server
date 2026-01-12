@@ -47,7 +47,13 @@ public static class DbMcpRoomMapExtensions
     {
         modelBuilder.Entity<DbRoomMcpServer>().Navigation(e => e.Tenant).AutoInclude(false);
         modelBuilder.Entity<DbRoomMcpServer>().Navigation(e => e.Room).AutoInclude(false);
-        return modelBuilder.Add(MySqlAddMcpRoomMap, ASC.Core.Common.EF.Provider.MySql);
+
+        modelBuilder
+            .Add(MySqlAddMcpRoomMap, ASC.Core.Common.EF.Provider.MySql)
+            .Add(PgSqlAddMcpRoomMap, ASC.Core.Common.EF.Provider.PostgreSql)
+            .Add(SqliteAddMcpRoomMap, ASC.Core.Common.EF.Provider.Sqlite);
+
+        return modelBuilder;
     }
 
     private static void MySqlAddMcpRoomMap(ModelBuilder builder)
@@ -57,21 +63,67 @@ public static class DbMcpRoomMapExtensions
             entity.ToTable("ai_mcp_room_servers")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
-            
+
             entity.HasKey(e => new { e.TenantId, e.RoomId, e.ServerId } )
                 .HasName("PRIMARY");
-            
+
             entity.Property(e => e.TenantId)
                 .HasColumnName("tenant_id");
-            
+
             entity.Property(e => e.RoomId)
                 .HasColumnName("room_id");
-            
+
             entity.Property(e => e.ServerId)
                 .HasColumnName("server_id")
                 .HasColumnType("char(36)")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
+        });
+    }
+
+    private static void PgSqlAddMcpRoomMap(ModelBuilder builder)
+    {
+        builder.Entity<DbRoomMcpServer>(entity =>
+        {
+            entity.ToTable("ai_mcp_room_servers");
+
+            entity.HasKey(e => new { e.TenantId, e.RoomId, e.ServerId } )
+                .HasName("PK_ai_mcp_room_servers");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("integer");
+
+            entity.Property(e => e.RoomId)
+                .HasColumnName("room_id")
+                .HasColumnType("integer");
+
+            entity.Property(e => e.ServerId)
+                .HasColumnName("server_id")
+                .HasColumnType("uuid");
+        });
+    }
+
+    private static void SqliteAddMcpRoomMap(ModelBuilder builder)
+    {
+        builder.Entity<DbRoomMcpServer>(entity =>
+        {
+            entity.ToTable("ai_mcp_room_servers");
+
+            entity.HasKey(e => new { e.TenantId, e.RoomId, e.ServerId } )
+                .HasName("PK_ai_mcp_room_servers");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.RoomId)
+                .HasColumnName("room_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.ServerId)
+                .HasColumnName("server_id")
+                .HasColumnType("TEXT");
         });
     }
 }

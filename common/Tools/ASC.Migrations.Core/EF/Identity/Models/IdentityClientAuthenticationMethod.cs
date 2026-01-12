@@ -16,7 +16,7 @@ public static class IdentityClientAuthenticationMethodExtension
         modelBuilder
             .Add(MySqlAddIdentityClientAuthenticationMethod, Provider.MySql)
             .Add(PgSqlAddIdentityClientAuthenticationMethod, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityClientAuthenticationMethod, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -71,6 +71,28 @@ public static class IdentityClientAuthenticationMethodExtension
                 entity.HasOne(d => d.Client).WithMany()
                     .HasForeignKey(d => d.ClientId)
                     .HasConstraintName("identity_client_authentication_methods_fk_client_id"); // Defines a foreign key constraint
+            });
+        }
+
+        public void SqliteAddIdentityClientAuthenticationMethod()
+        {
+            modelBuilder.Entity<IdentityClientAuthenticationMethod>(entity =>
+            {
+                entity
+                    .HasNoKey()
+                    .ToTable("identity_client_authentication_methods");
+
+                entity.Property(e => e.AuthenticationMethod)
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.ClientId)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36)
+                    .IsRequired();
+
+                entity.HasOne(d => d.Client).WithMany()
+                    .HasForeignKey(d => d.ClientId);
             });
         }
     }

@@ -20,7 +20,7 @@ public static class IdentityCertExtension
         modelBuilder
             .Add(MySqlAddIdentityCert, Provider.MySql)
             .Add(PgSqlAddIdentityCert, Provider.PostgreSql)
-            ;
+            .Add(SqliteAddIdentityCert, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -79,6 +79,34 @@ public static class IdentityCertExtension
                 entity.Property(e => e.PublicKey)
                     .HasColumnType("text")
                     .HasColumnName("public_key")
+                    .IsRequired();
+            });
+        }
+
+        public void SqliteAddIdentityCert()
+        {
+            modelBuilder.Entity<IdentityCert>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.ToTable("identity_certs");
+
+                entity.Property(e => e.Id)
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(36);
+
+                entity.Property(e => e.CreatedAt)
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.PairType)
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.PrivateKey)
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.PublicKey)
+                    .HasColumnType("TEXT")
                     .IsRequired();
             });
         }

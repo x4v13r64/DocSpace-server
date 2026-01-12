@@ -50,7 +50,8 @@ public static class DbFilesBunchObjectsExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesBunchObjects, Provider.MySql)
-            .Add(PgSqlAddDbFilesBunchObjects, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesBunchObjects, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesBunchObjects, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -116,6 +117,34 @@ public static class DbFilesBunchObjectsExtension
                     .HasColumnName("left_node")
                     .HasColumnType("varchar")
                     .IsRequired();
+            });
+        }
+
+        public void SqliteAddDbFilesBunchObjects()
+        {
+            modelBuilder.Entity<DbFilesBunchObjects>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.RightNode });
+
+                entity.ToTable("files_bunch_objects");
+
+                entity.HasIndex(e => e.LeftNode)
+                    .HasDatabaseName("left_node");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.RightNode)
+                    .HasColumnName("right_node")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.LeftNode)
+                    .IsRequired()
+                    .HasColumnName("left_node")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
             });
         }
     }

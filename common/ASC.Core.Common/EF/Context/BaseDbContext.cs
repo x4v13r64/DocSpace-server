@@ -31,6 +31,7 @@ namespace ASC.Core.Common.EF;
 public enum Provider
 {
     PostgreSql,
+    Sqlite,
     MySql
 }
 

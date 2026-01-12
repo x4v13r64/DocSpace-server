@@ -55,7 +55,13 @@ public static class DbMcpServerOptionsExtensions
     public static ModelBuilderWrapper AddDbMcpServers(this ModelBuilderWrapper modelBuilder)
     {
         modelBuilder.Entity<DbMcpServer>().Navigation(e => e.Tenant).AutoInclude(false);
-        return modelBuilder.Add(MySqlAddMcpServerOptions, ASC.Core.Common.EF.Provider.MySql);
+
+        modelBuilder
+            .Add(MySqlAddMcpServerOptions, ASC.Core.Common.EF.Provider.MySql)
+            .Add(PgSqlAddMcpServerOptions, ASC.Core.Common.EF.Provider.PostgreSql)
+            .Add(SqliteAddMcpServerOptions, ASC.Core.Common.EF.Provider.Sqlite);
+
+        return modelBuilder;
     }
 
     private static void MySqlAddMcpServerOptions(this ModelBuilder modelBuilder)
@@ -71,7 +77,7 @@ public static class DbMcpServerOptionsExtensions
 
             entity.HasIndex(e => new { e.TenantId, e.Id })
                 .HasDatabaseName("IX_tenant_id_id");
-            
+
             entity.HasIndex(e => new { e.TenantId, e.Name })
                 .HasDatabaseName("IX_tenant_id_name")
                 .IsUnique();
@@ -81,7 +87,7 @@ public static class DbMcpServerOptionsExtensions
                 .HasColumnType("char(36)")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
-            
+
             entity.Property(e => e.TenantId)
                 .HasColumnName("tenant_id");
 
@@ -90,19 +96,19 @@ public static class DbMcpServerOptionsExtensions
                 .HasColumnType("varchar(128)")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
-            
+
             entity.Property(e => e.Endpoint)
                 .HasColumnName("endpoint")
                 .HasColumnType("text")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
-            
+
             entity.Property(e => e.Headers)
                 .HasColumnName("headers")
                 .HasColumnType("text")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
-            
+
             entity.Property(e => e.Description)
                 .HasColumnName("description")
                 .HasColumnType("varchar(255)")
@@ -111,13 +117,127 @@ public static class DbMcpServerOptionsExtensions
 
             entity.Property(e => e.ConnectionType)
                 .HasColumnName("connection_type");
-            
+
             entity.Property(e => e.HasIcon)
                 .HasColumnName("has_icon");
-            
+
             entity.Property(e => e.ModifiedOn)
                 .HasColumnName("modified_on")
                 .HasColumnType("datetime")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+    }
+
+    private static void PgSqlAddMcpServerOptions(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbMcpServer>(entity =>
+        {
+            entity.ToTable("ai_mcp_servers");
+
+            entity.HasKey(e => e.Id)
+                .HasName("PK_ai_mcp_servers");
+
+            entity.HasIndex(e => new { e.TenantId, e.Id })
+                .HasDatabaseName("IX_tenant_id_id");
+
+            entity.HasIndex(e => new { e.TenantId, e.Name })
+                .HasDatabaseName("IX_tenant_id_name")
+                .IsUnique();
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("uuid");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("integer");
+
+            entity.Property(e => e.Name)
+                .HasColumnName("name")
+                .HasColumnType("character varying")
+                .HasMaxLength(128);
+
+            entity.Property(e => e.Endpoint)
+                .HasColumnName("endpoint")
+                .HasColumnType("text");
+
+            entity.Property(e => e.Headers)
+                .HasColumnName("headers")
+                .HasColumnType("text");
+
+            entity.Property(e => e.Description)
+                .HasColumnName("description")
+                .HasColumnType("character varying")
+                .HasMaxLength(255);
+
+            entity.Property(e => e.ConnectionType)
+                .HasColumnName("connection_type")
+                .HasColumnType("integer");
+
+            entity.Property(e => e.HasIcon)
+                .HasColumnName("has_icon")
+                .HasColumnType("boolean");
+
+            entity.Property(e => e.ModifiedOn)
+                .HasColumnName("modified_on")
+                .HasColumnType("timestamptz")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+    }
+
+    private static void SqliteAddMcpServerOptions(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbMcpServer>(entity =>
+        {
+            entity.ToTable("ai_mcp_servers");
+
+            entity.HasKey(e => e.Id)
+                .HasName("PK_ai_mcp_servers");
+
+            entity.HasIndex(e => new { e.TenantId, e.Id })
+                .HasDatabaseName("IX_tenant_id_id");
+
+            entity.HasIndex(e => new { e.TenantId, e.Name })
+                .HasDatabaseName("IX_tenant_id_name")
+                .IsUnique();
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.Name)
+                .HasColumnName("name")
+                .HasColumnType("TEXT")
+                .HasMaxLength(128);
+
+            entity.Property(e => e.Endpoint)
+                .HasColumnName("endpoint")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.Headers)
+                .HasColumnName("headers")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.Description)
+                .HasColumnName("description")
+                .HasColumnType("TEXT")
+                .HasMaxLength(255);
+
+            entity.Property(e => e.ConnectionType)
+                .HasColumnName("connection_type")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.HasIcon)
+                .HasColumnName("has_icon")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.ModifiedOn)
+                .HasColumnName("modified_on")
+                .HasColumnType("TEXT")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
     }
