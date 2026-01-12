@@ -53,7 +53,8 @@ public static class DbFilesTagLinkExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesTagLink, Provider.MySql)
-            .Add(PgSqlAddDbFilesTagLink, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesTagLink, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesTagLink, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -140,6 +141,52 @@ public static class DbFilesTagLinkExtension
                 entity.Property(e => e.Count)
                     .HasColumnName("tag_count")
                     .HasDefaultValue(0);
+            });
+        }
+
+        public void SqliteAddDbFilesTagLink()
+        {
+            modelBuilder.Entity<DbFilesTagLink>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.TagId, e.EntryId, e.EntryType });
+
+                entity.ToTable("files_tag_link");
+
+                entity.HasIndex(e => e.CreateOn)
+                    .HasDatabaseName("create_on");
+
+                entity.HasIndex(e => new { e.TenantId, e.EntryId, e.EntryType })
+                    .HasDatabaseName("entry_id");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.TagId)
+                    .HasColumnName("tag_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryId)
+                    .HasColumnName("entry_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.EntryType)
+                    .HasColumnName("entry_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.CreateBy)
+                    .HasColumnName("create_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreateOn)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Count)
+                    .HasColumnName("tag_count")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
             });
         }
     }

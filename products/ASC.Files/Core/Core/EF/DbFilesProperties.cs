@@ -48,7 +48,8 @@ public static class DbFilesPropertiesExtension
 
         modelBuilder
             .Add(MySqlDbFilesProperties, Provider.MySql)
-            .Add(PgSqlDbFilesProperties, Provider.PostgreSql);
+            .Add(PgSqlDbFilesProperties, Provider.PostgreSql)
+            .Add(SqliteDbFilesProperties, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -101,6 +102,29 @@ public static class DbFilesPropertiesExtension
                 entity.Property(e => e.Data)
                     .HasColumnName("data")
                     .HasColumnType("text");
+            });
+        }
+
+        public void SqliteDbFilesProperties()
+        {
+            modelBuilder.Entity<DbFilesProperties>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.EntryId });
+
+                entity.ToTable("files_properties");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryId)
+                    .HasColumnName("entry_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.Data)
+                    .HasColumnName("data")
+                    .HasColumnType("TEXT");
             });
         }
     }

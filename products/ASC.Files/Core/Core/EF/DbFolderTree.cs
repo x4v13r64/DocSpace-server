@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -49,7 +49,8 @@ public static class DbFolderTreeExtension
 
         modelBuilder
             .Add(MySqlAddDbFolderTree, Provider.MySql)
-            .Add(PgSqlAddDbFolderTree, Provider.PostgreSql);
+            .Add(PgSqlAddDbFolderTree, Provider.PostgreSql)
+            .Add(SqliteAddDbFolderTree, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -94,6 +95,31 @@ public static class DbFolderTreeExtension
                 entity.Property(e => e.FolderId).HasColumnName("folder_id");
 
                 entity.Property(e => e.Level).HasColumnName("level");
+            });
+        }
+
+        public void SqliteAddDbFolderTree()
+        {
+            modelBuilder.Entity<DbFolderTree>(entity =>
+            {
+                entity.HasKey(e => new { e.ParentId, e.FolderId });
+
+                entity.ToTable("files_folder_tree");
+
+                entity.HasIndex(e => e.FolderId)
+                    .HasDatabaseName("folder_id");
+
+                entity.Property(e => e.ParentId)
+                    .HasColumnName("parent_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.FolderId)
+                    .HasColumnName("folder_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Level)
+                    .HasColumnName("level")
+                    .HasColumnType("INTEGER");
             });
         }
     }

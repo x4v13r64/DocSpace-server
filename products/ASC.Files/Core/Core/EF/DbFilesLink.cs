@@ -51,7 +51,8 @@ public static class DbFilesLinkExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesLink, Provider.MySql)
-            .Add(PgSqlAddDbFilesLink, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesLink, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesLink, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -121,6 +122,37 @@ public static class DbFilesLinkExtension
                 entity.Property(e => e.LinkedFor)
                     .HasColumnName("linked_for")
                     .HasColumnType("uuid"); // Guid in PostgreSQL is stored as UUID
+            });
+        }
+
+        public void SqliteAddDbFilesLink()
+        {
+            modelBuilder.Entity<DbFilesLink>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.SourceId, e.LinkedId });
+
+                entity.ToTable("files_link");
+
+                entity.HasIndex(e => new { e.TenantId, e.SourceId, e.LinkedId, e.LinkedFor })
+                    .HasDatabaseName("linked_for");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.SourceId)
+                    .HasColumnName("source_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.LinkedId)
+                    .HasColumnName("linked_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.LinkedFor)
+                    .HasColumnName("linked_for")
+                    .HasColumnType("TEXT");
             });
         }
     }

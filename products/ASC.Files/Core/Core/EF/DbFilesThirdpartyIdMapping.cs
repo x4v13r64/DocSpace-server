@@ -49,7 +49,8 @@ public static class DbFilesThirdpartyIdMappingExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesThirdpartyIdMapping, Provider.MySql)
-            .Add(PgSqlAddDbFilesThirdpartyIdMapping, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesThirdpartyIdMapping, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesThirdpartyIdMapping, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -109,6 +110,33 @@ public static class DbFilesThirdpartyIdMappingExtension
 
                 entity.Property(e => e.TenantId)
                     .HasColumnName("tenant_id");
+            });
+        }
+
+        public void SqliteAddDbFilesThirdpartyIdMapping()
+        {
+            modelBuilder.Entity<DbFilesThirdpartyIdMapping>(entity =>
+            {
+                entity.HasKey(e => e.HashId);
+
+                entity.ToTable("files_thirdparty_id_mapping");
+
+                entity.HasIndex(e => new { e.TenantId, e.HashId })
+                    .HasDatabaseName("index_1");
+
+                entity.Property(e => e.HashId)
+                    .HasColumnName("hash_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.Id)
+                    .IsRequired()
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
             });
         }
     }

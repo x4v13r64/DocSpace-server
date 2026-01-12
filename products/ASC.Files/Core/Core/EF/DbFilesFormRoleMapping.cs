@@ -56,7 +56,8 @@ public static class DbFilesFormRoleMappingExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesFormRoleMapping, Provider.MySql)
-            .Add(PgSqlAddDbFilesFormRoleMapping, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesFormRoleMapping, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesFormRoleMapping, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -155,6 +156,66 @@ public static class DbFilesFormRoleMappingExtension
 
                 entity.Property(e => e.Submitted).HasColumnName("submitted");
 
+            });
+        }
+
+        public void SqliteAddDbFilesFormRoleMapping()
+        {
+            modelBuilder.Entity<DbFilesFormRoleMapping>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.FormId, e.RoleName, e.UserId });
+
+                entity.ToTable("files_form_role_mapping");
+
+                entity.HasIndex(e => new { e.TenantId, e.FormId })
+                    .HasDatabaseName("tenant_id_form_id");
+
+                entity.HasIndex(e => new { e.TenantId, e.FormId, e.UserId })
+                    .HasDatabaseName("tenant_id_form_id_user_id");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.FormId)
+                    .HasColumnName("form_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.RoomId)
+                    .HasColumnName("room_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(38);
+
+                entity.Property(e => e.RoleName)
+                    .IsRequired()
+                    .HasColumnName("role_name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.RoleColor)
+                    .HasColumnName("role_color")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(6);
+
+                entity.Property(e => e.Sequence)
+                    .HasColumnName("sequence")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.OpenedAt)
+                    .HasColumnName("opened_at")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.SubmissionDate)
+                    .HasColumnName("submission_date")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Submitted)
+                    .HasColumnName("submitted")
+                    .HasColumnType("INTEGER");
             });
         }
     }

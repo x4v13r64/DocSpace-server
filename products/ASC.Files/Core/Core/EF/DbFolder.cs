@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+﻿﻿// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -69,7 +69,8 @@ public static class DbFolderExtension
 
         modelBuilder
             .Add(MySqlAddDbFolder, Provider.MySql)
-                .Add(PgSqlAddDbFolder, Provider.PostgreSql);
+            .Add(PgSqlAddDbFolder, Provider.PostgreSql)
+            .Add(SqliteAddDbFolder, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -220,6 +221,85 @@ public static class DbFolderExtension
 
                 entity.Property(e => e.Counter)
                     .HasColumnName("counter")
+                    .HasDefaultValueSql("0");
+            });
+        }
+
+        public void SqliteAddDbFolder()
+        {
+            modelBuilder.Entity<DbFolder>(entity =>
+            {
+                entity.ToTable("files_folder");
+
+                entity.Ignore(r => r.IndexName);
+
+                entity.HasIndex(e => e.ModifiedOn)
+                    .HasDatabaseName("modified_on");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId })
+                    .HasDatabaseName("parent_id");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId, e.Title })
+                    .HasDatabaseName("tenant_id_parent_id_title");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId, e.ModifiedOn })
+                    .HasDatabaseName("tenant_id_parent_id_modified_on");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.CreateBy)
+                    .IsRequired()
+                    .HasColumnName("create_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreateOn)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.FilesCount)
+                    .HasColumnName("filesCount")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.FolderType)
+                    .HasColumnName("folder_type")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.FoldersCount)
+                    .HasColumnName("foldersCount")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.ModifiedBy)
+                    .IsRequired()
+                    .HasColumnName("modified_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ModifiedOn)
+                    .HasColumnName("modified_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ParentId)
+                    .HasColumnName("parent_id")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Title)
+                    .IsRequired()
+                    .HasColumnName("title")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(400);
+
+                entity.Property(e => e.Counter)
+                    .HasColumnName("counter")
+                    .HasColumnType("INTEGER")
                     .HasDefaultValueSql("0");
             });
         }

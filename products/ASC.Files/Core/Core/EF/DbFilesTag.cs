@@ -45,7 +45,8 @@ public static class DbFilesTagExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesTag, Provider.MySql)
-            .Add(PgSqlAddDbFilesTag, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesTag, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesTag, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -112,6 +113,41 @@ public static class DbFilesTagExtension
                     .HasColumnType("uuid");
 
                 entity.Property(e => e.TenantId).HasColumnName("tenant_id");
+            });
+        }
+
+        public void SqliteAddDbFilesTag()
+        {
+            modelBuilder.Entity<DbFilesTag>(entity =>
+            {
+                entity.ToTable("files_tag");
+
+                entity.HasIndex(e => new { e.TenantId, e.Owner, e.Name, e.Type })
+                    .HasDatabaseName("name");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Type)
+                    .HasColumnName("flag")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.Owner)
+                    .IsRequired()
+                    .HasColumnName("owner")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
             });
         }
     }

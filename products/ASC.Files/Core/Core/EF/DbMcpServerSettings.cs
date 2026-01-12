@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -61,7 +61,10 @@ public static class DbMcpToolsSettingsExtensions
         modelBuilder.Entity<DbMcpServerSettings>().Navigation(e => e.Room).AutoInclude(false);
         modelBuilder.Entity<DbMcpServerSettings>().Navigation(e => e.User).AutoInclude(false);
         
-        return modelBuilder.Add(MySqlAddMcpToolsSettings, Provider.MySql);
+        return modelBuilder
+            .Add(MySqlAddMcpToolsSettings, Provider.MySql)
+            .Add(PgSqlAddMcpToolsSettings, Provider.PostgreSql)
+            .Add(SqliteAddMcpToolsSettings, Provider.Sqlite);
     }
 
     private static void MySqlAddMcpToolsSettings(this ModelBuilder modelBuilder)
@@ -103,6 +106,73 @@ public static class DbMcpToolsSettingsExtensions
                 .HasColumnType("json")
                 .HasCharSet("utf8")
                 .UseCollation("utf8_general_ci");
+        });
+    }
+
+    private static void PgSqlAddMcpToolsSettings(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbMcpServerSettings>(entity =>
+        {
+            entity.ToTable("ai_mcp_server_settings");
+            
+            entity.HasKey(e => new { e.TenantId, e.RoomId, e.UserId, e.ServerId })
+                .HasName("pk_ai_mcp_server_settings");
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id");
+
+            entity.Property(e => e.RoomId)
+                .HasColumnName("room_id");
+            
+            entity.Property(e => e.UserId)
+                .HasColumnName("user_id")
+                .HasColumnType("uuid");
+
+            entity.Property(e => e.ServerId)
+                .HasColumnName("server_id")
+                .HasColumnType("uuid");
+            
+            entity.Property(e => e.OauthCredentials)
+                .HasColumnName("oauth_credentials")
+                .HasColumnType("text");
+            
+            entity.Property(e => e.ToolsConfiguration)
+                .HasColumnName("tool_config")
+                .HasColumnType("jsonb");
+        });
+    }
+
+    private static void SqliteAddMcpToolsSettings(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbMcpServerSettings>(entity =>
+        {
+            entity.ToTable("ai_mcp_server_settings");
+            
+            entity.HasKey(e => new { e.TenantId, e.RoomId, e.UserId, e.ServerId });
+
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.RoomId)
+                .HasColumnName("room_id")
+                .HasColumnType("INTEGER");
+            
+            entity.Property(e => e.UserId)
+                .HasColumnName("user_id")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.ServerId)
+                .HasColumnName("server_id")
+                .HasColumnType("TEXT");
+            
+            entity.Property(e => e.OauthCredentials)
+                .HasColumnName("oauth_credentials")
+                .HasColumnType("TEXT");
+            
+            entity.Property(e => e.ToolsConfiguration)
+                .HasColumnName("tool_config")
+                .HasColumnType("TEXT");
         });
     }
 }

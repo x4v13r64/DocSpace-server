@@ -51,7 +51,8 @@ public static class DbFilesThirdpartyAppExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesThirdpartyApp, Provider.MySql)
-            .Add(PgSqlAddDbFilesThirdpartyApp, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesThirdpartyApp, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesThirdpartyApp, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -128,6 +129,37 @@ public static class DbFilesThirdpartyAppExtension
                 entity.Property(e => e.ModifiedOn)
                     .HasColumnName("modified_on")
                     .HasColumnType("timestamptz"); // TIMESTAMP type in PostgreSQL
+            });
+        }
+
+        public void SqliteAddDbFilesThirdpartyApp()
+        {
+            modelBuilder.Entity<DbFilesThirdpartyApp>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.App });
+
+                entity.ToTable("files_thirdparty_app");
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.App)
+                    .HasColumnName("app")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.Token)
+                    .HasColumnName("token")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.ModifiedOn)
+                    .HasColumnName("modified_on")
+                    .HasColumnType("TEXT");
             });
         }
     }

@@ -77,7 +77,8 @@ public static class DbFilesThirdpartyAccountExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesThirdpartyAccount, Provider.MySql)
-            .Add(PgSqlAddDbFilesThirdpartyAccount, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesThirdpartyAccount, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesThirdpartyAccount, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -247,6 +248,101 @@ public static class DbFilesThirdpartyAccountExtension
                     .HasDefaultValueSql("CURRENT_TIMESTAMP");
             });
 
+        }
+
+        public void SqliteAddDbFilesThirdpartyAccount()
+        {
+            modelBuilder.Entity<DbFilesThirdpartyAccount>(entity =>
+            {
+                entity.ToTable("files_thirdparty_account");
+
+                entity.HasIndex(e => e.TenantId).HasDatabaseName("tenant_id");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.CreateOn)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Title)
+                    .IsRequired()
+                    .HasColumnName("customer_title")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(400);
+
+                entity.Property(e => e.FolderType)
+                    .HasColumnName("folder_type")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.RoomType)
+                    .HasColumnName("room_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Password)
+                    .IsRequired()
+                    .HasColumnName("password")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(512);
+
+                entity.Property(e => e.Provider)
+                    .IsRequired()
+                    .HasColumnName("provider")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Token)
+                    .HasColumnName("token")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Url)
+                    .HasColumnName("url")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.UserId)
+                    .IsRequired()
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.UserName)
+                    .IsRequired()
+                    .HasColumnName("user_name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.FolderId)
+                    .HasColumnName("folder_id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Private)
+                    .HasColumnName("private")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.HasLogo)
+                    .HasColumnName("has_logo")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Color)
+                    .HasColumnName("color")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(6);
+            
+                entity.Property(e => e.Cover)
+                    .HasColumnName("cover")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.ModifiedOn)
+                    .HasColumnName("modified_on")
+                    .HasColumnType("TEXT")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
+            });
         }
     }
 }

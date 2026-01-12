@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -60,7 +60,8 @@ public static class DbRoomSettingsExtension
 
         modelBuilder
             .Add(MySqlAddDbRoomSettings, Provider.MySql)
-            .Add(PgSqlAddDbRoomSettings, Provider.PostgreSql);
+            .Add(PgSqlAddDbRoomSettings, Provider.PostgreSql)
+            .Add(SqliteAddDbRoomSettings, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -183,6 +184,88 @@ public static class DbRoomSettingsExtension
                 entity.Property(e => e.DenyDownload)
                     .HasColumnName("deny_download")
                     .HasDefaultValueSql("false");
+            
+                entity.Property(e => e.ChatProviderId)
+                    .HasColumnName("chat_provider_id");
+            
+                entity.HasIndex(e => e.ChatProviderId)
+                    .HasDatabaseName("IX_chat_provider_id");
+            
+                entity.Property(e => e.ChatParameters)
+                    .HasColumnName("chat_settings")
+                    .HasColumnType("jsonb");
+            });
+        }
+
+        private void SqliteAddDbRoomSettings()
+        {
+            modelBuilder.Entity<DbRoomSettings>(entity =>
+            {
+                entity.ToTable("files_room_settings");
+
+                entity.HasKey(e => new { e.TenantId, e.RoomId });
+
+                entity.Property(e => e.RoomId)
+                    .HasColumnName("room_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Private)
+                    .HasColumnName("private")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.HasLogo)
+                    .HasColumnName("has_logo")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Indexing)
+                    .HasColumnName("indexing")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+
+                entity.Property(e => e.Watermark)
+                    .HasColumnName("watermark")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Color)
+                    .HasColumnName("color")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(6);
+
+                entity.Property(e => e.Cover)
+                    .HasColumnName("cover")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Quota)
+                    .HasColumnName("quota")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("-2");
+
+                entity.Property(e => e.Lifetime)
+                    .HasColumnName("lifetime")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.DenyDownload)
+                    .HasColumnName("deny_download")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValueSql("0");
+            
+                entity.Property(e => e.ChatProviderId)
+                    .HasColumnName("chat_provider_id")
+                    .HasColumnType("INTEGER");
+            
+                entity.HasIndex(e => e.ChatProviderId)
+                    .HasDatabaseName("IX_chat_provider_id");
+            
+                entity.Property(e => e.ChatParameters)
+                    .HasColumnName("chat_settings")
+                    .HasColumnType("TEXT");
             });
         }
     }

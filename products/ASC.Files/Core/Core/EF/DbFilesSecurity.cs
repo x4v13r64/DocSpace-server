@@ -59,7 +59,8 @@ public static class DbFilesSecurityExtension
 
         modelBuilder
             .Add(MySqlAddDbFilesSecurity, Provider.MySql)
-            .Add(PgSqlAddDbFilesSecurity, Provider.PostgreSql);
+            .Add(PgSqlAddDbFilesSecurity, Provider.PostgreSql)
+            .Add(SqliteAddDbFilesSecurity, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -186,6 +187,70 @@ public static class DbFilesSecurityExtension
                 entity.Property(e => e.Options)
                     .HasColumnName("options")
                     .HasColumnType("jsonb");
+            });
+        }
+
+        public void SqliteAddDbFilesSecurity()
+        {
+            modelBuilder.Entity<DbFilesSecurity>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.EntryId, e.EntryType, e.Subject });
+
+                entity.ToTable("files_security");
+
+                entity.HasIndex(e => e.Owner)
+                    .HasDatabaseName("owner");
+
+                entity.HasIndex(e => new { e.TenantId, e.EntryType, e.EntryId, e.Owner })
+                    .HasDatabaseName("tenant_id");
+
+                entity.HasIndex(e => new { e.TenantId, e.Subject })
+                    .HasDatabaseName("tenant_id_subject");
+            
+                entity.HasIndex(e => new { e.TenantId, e.InternalEntryId })
+                    .HasDatabaseName("tenant_id_internal_entry_id");
+            
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryId)
+                    .HasColumnName("entry_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(50);
+            
+                entity.Property(e => e.InternalEntryId)
+                    .HasColumnName("internal_entry_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.EntryType)
+                    .HasColumnName("entry_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Subject)
+                    .HasColumnName("subject")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Owner)
+                    .IsRequired()
+                    .HasColumnName("owner")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Share)
+                    .HasColumnName("security")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.TimeStamp)
+                    .HasColumnName("timestamp")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.SubjectType)
+                    .HasColumnName("subject_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Options)
+                    .HasColumnName("options")
+                    .HasColumnType("TEXT");
             });
         }
     }
