@@ -1,4 +1,4 @@
-// (c) Copyright Ascensio System SIA 2009-2025
+﻿// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -226,7 +226,9 @@ public static class DbRoomSettingsExtension
 
                 entity.Property(e => e.Watermark)
                     .HasColumnName("watermark")
-                    .HasColumnType("TEXT");
+                    .HasConversion(
+                        v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                        v => v == null ? null : JsonSerializer.Deserialize<DbRoomWatermark>(v, (JsonSerializerOptions)null));
 
                 entity.Property(e => e.Color)
                     .HasColumnName("color")
@@ -249,7 +251,9 @@ public static class DbRoomSettingsExtension
 
                 entity.Property(e => e.Lifetime)
                     .HasColumnName("lifetime")
-                    .HasColumnType("TEXT");
+                    .HasConversion(
+                        v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                        v => v == null ? null : JsonSerializer.Deserialize<DbRoomDataLifetime>(v, (JsonSerializerOptions)null));
 
                 entity.Property(e => e.DenyDownload)
                     .HasColumnName("deny_download")
@@ -265,7 +269,9 @@ public static class DbRoomSettingsExtension
             
                 entity.Property(e => e.ChatParameters)
                     .HasColumnName("chat_settings")
-                    .HasColumnType("TEXT");
+                    .HasConversion(
+                        v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                        v => v == null ? null : JsonSerializer.Deserialize<ChatParameters>(v, (JsonSerializerOptions)null));
             });
         }
     }

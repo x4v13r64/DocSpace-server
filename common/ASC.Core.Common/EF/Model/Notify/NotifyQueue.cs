@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -58,7 +58,8 @@ public static class NotifyQueueExtension
 
         modelBuilder
             .Add(MySqlAddNotifyQueue, Provider.MySql)
-            .Add(PgSqlAddNotifyQueue, Provider.PostgreSql);
+            .Add(PgSqlAddNotifyQueue, Provider.PostgreSql)
+            .Add(SqliteAddNotifyQueue, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -189,6 +190,74 @@ public static class NotifyQueueExtension
                 entity.Property(e => e.TenantId).HasColumnName("tenant_id");
             });
 
+        }
+
+        public void SqliteAddNotifyQueue()
+        {
+            modelBuilder.Entity<NotifyQueue>(entity =>
+            {
+                entity.HasKey(e => e.NotifyId);
+
+                entity.ToTable("notify_queue");
+
+                entity.Property(e => e.NotifyId)
+                    .HasColumnName("notify_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Attachments)
+                    .HasColumnName("attachments")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.AutoSubmitted)
+                    .HasColumnName("auto_submitted")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.Content)
+                    .HasColumnName("content")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.ContentType)
+                    .HasColumnName("content_type")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.CreationDate)
+                    .HasColumnName("creation_date")
+                    .HasColumnType("TEXT");
+
+                entity.HasIndex(e => e.CreationDate)
+                    .HasDatabaseName("creation_date");
+
+                entity.Property(e => e.Reciever)
+                    .HasColumnName("reciever")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.ReplyTo)
+                    .HasColumnName("reply_to")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(1024);
+
+                entity.Property(e => e.Sender)
+                    .HasColumnName("sender")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.SenderType)
+                    .HasColumnName("sender_type")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.Subject)
+                    .HasColumnName("subject")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(1024);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER");
+            });
         }
     }
 }

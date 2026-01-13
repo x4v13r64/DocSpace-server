@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -55,6 +55,7 @@ public static class SubscriptionMethodExtension
         modelBuilder
             .Add(MySqlAddSubscriptionMethod, Provider.MySql)
             .Add(PgSqlAddSubscriptionMethod, Provider.PostgreSql)
+            .Add(SqliteAddSubscriptionMethod, Provider.Sqlite)
             .HasData(
             new DbSubscriptionMethod { Source = "asc.web.studio", Action = "send_whats_new", Recipient = "c5cc67d1-c3e8-43c0-a3ad-3928ae3e5b5e", Sender = "email.sender|telegram.sender", TenantId = -1 },
             new DbSubscriptionMethod { Source = "6504977c-75af-4691-9099-084d3ddeea04", Action = "new feed", Recipient = "c5cc67d1-c3e8-43c0-a3ad-3928ae3e5b5e", Sender = "email.sender|messanger.sender", TenantId = -1 },
@@ -160,6 +161,41 @@ public static class SubscriptionMethodExtension
                     .IsRequired()
                     .HasColumnName("sender")
                     .HasColumnType("varchar");
+            });
+        }
+
+        public void SqliteAddSubscriptionMethod()
+        {
+            modelBuilder.Entity<DbSubscriptionMethod>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.Source, e.Action, e.Recipient });
+
+                entity.ToTable("core_subscriptionmethod");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Source)
+                    .HasColumnName("source")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(38);
+
+                entity.Property(e => e.Action)
+                    .HasColumnName("action")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.Recipient)
+                    .HasColumnName("recipient")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(38);
+
+                entity.Property(e => e.Sender)
+                    .IsRequired()
+                    .HasColumnName("sender")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(1024);
             });
         }
     }

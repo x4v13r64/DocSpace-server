@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -40,7 +40,8 @@ public static class NotifyInfoExtension
     {
         modelBuilder
             .Add(MySqlAddNotifyInfo, Provider.MySql)
-            .Add(PgSqlAddNotifyInfo, Provider.PostgreSql);
+            .Add(PgSqlAddNotifyInfo, Provider.PostgreSql)
+            .Add(SqliteAddNotifyInfo, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -111,6 +112,42 @@ public static class NotifyInfoExtension
                 entity.Property(e => e.State)
                     .HasColumnName("state")
                     .HasDefaultValue(0); // Default value for State
+            });
+        }
+
+        public void SqliteAddNotifyInfo()
+        {
+            modelBuilder.Entity<NotifyInfo>(entity =>
+            {
+                entity.HasKey(e => e.NotifyId);
+
+                entity.ToTable("notify_info");
+
+                entity.HasIndex(e => e.State)
+                    .HasDatabaseName("state");
+
+                entity.Property(e => e.NotifyId)
+                    .HasColumnName("notify_id")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Attempts)
+                    .HasColumnName("attempts")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.ModifyDate)
+                    .HasColumnName("modify_date")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Priority)
+                    .HasColumnName("priority")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.State)
+                    .HasColumnName("state")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
             });
         }
     }

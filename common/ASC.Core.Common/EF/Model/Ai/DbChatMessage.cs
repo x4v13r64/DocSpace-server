@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -54,7 +54,10 @@ public static class DbChatMessageExtensions
     public static ModelBuilderWrapper AddDbChatsMessages(this ModelBuilderWrapper modelBuilder)
     {
         modelBuilder.Entity<DbChatMessage>().Navigation(e => e.Chat).AutoInclude(false);
-        modelBuilder.Add(MySqlAddDbChatMessage, Provider.MySql);
+        modelBuilder
+            .Add(MySqlAddDbChatMessage, Provider.MySql)
+            .Add(PgSqlAddDbChatMessage, Provider.PostgreSql)
+            .Add(SqliteAddDbChatMessage, Provider.Sqlite);
         
         return modelBuilder;
     }
@@ -91,6 +94,68 @@ public static class DbChatMessageExtensions
             entity.Property(e => e.CreatedOn)
                 .HasColumnName("created_on")
                 .HasColumnType("datetime");
+        });
+    }
+
+    public static void PgSqlAddDbChatMessage(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbChatMessage>(entity =>
+        {
+            entity.ToTable("ai_chats_messages");
+            
+            entity.HasKey(e => new { e.Id })
+                .HasName("pk_ai_chats_messages");
+            
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.ChatId)
+                .HasColumnName("chat_id")
+                .HasColumnType("uuid");
+            
+            entity.Property(e => e.Role)
+                .HasColumnName("role")
+                .HasColumnType("integer");
+
+            entity.Property(e => e.Content)
+                .HasColumnName("content")
+                .HasColumnType("text");
+            
+            entity.Property(e => e.CreatedOn)
+                .HasColumnName("created_on")
+                .HasColumnType("timestamptz");
+        });
+    }
+
+    public static void SqliteAddDbChatMessage(this ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbChatMessage>(entity =>
+        {
+            entity.ToTable("ai_chats_messages");
+            
+            entity.HasKey(e => new { e.Id });
+            
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("INTEGER")
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.ChatId)
+                .HasColumnName("chat_id")
+                .HasColumnType("TEXT");
+            
+            entity.Property(e => e.Role)
+                .HasColumnName("role")
+                .HasColumnType("INTEGER");
+
+            entity.Property(e => e.Content)
+                .HasColumnName("content")
+                .HasColumnType("TEXT");
+            
+            entity.Property(e => e.CreatedOn)
+                .HasColumnName("created_on")
+                .HasColumnType("TEXT");
         });
     }
 }

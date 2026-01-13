@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -55,7 +55,8 @@ public static class DbGroupExtension
 
         modelBuilder
             .Add(MySqlAddDbGroup, Provider.MySql)
-            .Add(PgSqlAddDbGroup, Provider.PostgreSql);
+            .Add(PgSqlAddDbGroup, Provider.PostgreSql)
+            .Add(SqliteAddDbGroup, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -164,6 +165,56 @@ public static class DbGroupExtension
                 entity.Property(e => e.TenantId)
                     .HasColumnName("tenant")
                     .HasColumnType("integer");
+            });
+        }
+
+        private void SqliteAddDbGroup()
+        {
+            modelBuilder.Entity<DbGroup>(entity =>
+            {
+                entity.ToTable("core_group");
+
+                entity.HasIndex(e => e.LastModified)
+                    .HasDatabaseName("last_modified");
+
+                entity.HasIndex(e => new { e.TenantId, e.ParentId })
+                    .HasDatabaseName("parentid");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CategoryId)
+                    .HasColumnName("categoryid")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasColumnName("name")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.ParentId)
+                    .HasColumnName("parentid")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Removed)
+                    .HasColumnName("removed")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.Sid)
+                    .HasColumnName("sid")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(512);
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
             });
         }
     }

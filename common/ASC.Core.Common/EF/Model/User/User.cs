@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -99,6 +99,7 @@ public static class DbUserExtension
         modelBuilder
             .Add(MySqlAddUser, Provider.MySql)
             .Add(PgSqlAddUser, Provider.PostgreSql)
+            .Add(SqliteAddUser, Provider.Sqlite)
             .HasData(
             new User
             {
@@ -396,11 +397,157 @@ public static class DbUserExtension
                     .HasColumnType("character varying")
                     .HasMaxLength(255);
 
-                // Tenancy system mapping (foreign key)
                 entity.HasOne(e => e.Tenant)
                     .WithMany()
                     .HasForeignKey(e => e.TenantId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+        }
+
+        private void SqliteAddUser()
+        {
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.ToTable("core_user");
+
+                entity.HasKey(e => e.Id);
+
+                entity.HasIndex(e => e.Email)
+                    .HasDatabaseName("email");
+
+                entity.HasIndex(e => e.LastModified)
+                    .HasDatabaseName("last_modified");
+
+                entity.HasIndex(e => new { e.TenantId, e.UserName })
+                    .HasDatabaseName("username");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.UserName)
+                    .IsRequired()
+                    .HasColumnName("username")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.FirstName)
+                    .IsRequired()
+                    .HasColumnName("firstname")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.LastName)
+                    .IsRequired()
+                    .HasColumnName("lastname")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.Sex)
+                    .HasColumnName("sex")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.BirthDate)
+                    .HasColumnName("bithdate")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Status)
+                    .HasColumnName("status")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
+                entity.Property(e => e.ActivationStatus)
+                    .HasColumnName("activation_status")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.Email)
+                    .HasColumnName("email")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.WorkFromDate)
+                    .HasColumnName("workfromdate")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.TerminatedDate)
+                    .HasColumnName("terminateddate")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Title)
+                    .HasColumnName("title")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(64);
+
+                entity.Property(e => e.CultureName)
+                    .HasColumnName("culture")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(20);
+
+                entity.Property(e => e.Contacts)
+                    .HasColumnName("contacts")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(1024);
+
+                entity.Property(e => e.MobilePhone)
+                    .HasColumnName("phone")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.MobilePhoneActivation)
+                    .HasColumnName("phone_activation")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.Location)
+                    .HasColumnName("location")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.Notes)
+                    .HasColumnName("notes")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(512);
+
+                entity.Property(e => e.Sid)
+                    .HasColumnName("sid")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(512);
+
+                entity.Property(e => e.SsoNameId)
+                    .HasColumnName("sso_name_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(512);
+
+                entity.Property(e => e.SsoSessionId)
+                    .HasColumnName("sso_session_id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(512);
+
+                entity.Property(e => e.Removed)
+                    .HasColumnName("removed")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.CreateDate)
+                    .HasColumnName("create_on")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.CreatedBy)
+                    .HasColumnName("created_by")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Spam)
+                    .HasColumnName("spam")
+                    .HasColumnType("INTEGER");
             });
         }
     }

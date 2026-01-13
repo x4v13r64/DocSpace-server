@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -250,7 +250,9 @@ public static class DbFilesSecurityExtension
 
                 entity.Property(e => e.Options)
                     .HasColumnName("options")
-                    .HasColumnType("TEXT");
+                    .HasConversion(
+                        v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                        v => v == null ? null : JsonSerializer.Deserialize<FileShareOptions>(v, (JsonSerializerOptions)null));
             });
         }
     }

@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -56,6 +56,7 @@ public static class SubscriptionExtension
         modelBuilder
             .Add(MySqlAddSubscription, Provider.MySql)
             .Add(PgSqlAddSubscription, Provider.PostgreSql)
+            .Add(SqliteAddSubscription, Provider.Sqlite)
             .HasData(
             new Subscription { Source = "asc.web.studio", Action = "send_whats_new", Recipient = "c5cc67d1-c3e8-43c0-a3ad-3928ae3e5b5e", Object = "", TenantId = -1 },
             new Subscription { Source = "asc.web.studio", Action = "rooms_activity", Recipient = "c5cc67d1-c3e8-43c0-a3ad-3928ae3e5b5e", Object = "", TenantId = -1 },
@@ -159,6 +160,45 @@ public static class SubscriptionExtension
                     .HasColumnName("unsubscribed")
                     .HasColumnType("boolean")
                     .HasDefaultValue(false);
+            });
+        }
+
+        public void SqliteAddSubscription()
+        {
+            modelBuilder.Entity<Subscription>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.Source, e.Action, e.Recipient, e.Object });
+
+                entity.ToTable("core_subscription");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Source)
+                    .HasColumnName("source")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(38);
+
+                entity.Property(e => e.Action)
+                    .HasColumnName("action")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.Recipient)
+                    .HasColumnName("recipient")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(38);
+
+                entity.Property(e => e.Object)
+                    .HasColumnName("object")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.Unsubscribed)
+                    .HasColumnName("unsubscribed")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
             });
         }
     }

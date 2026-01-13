@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -54,6 +54,7 @@ public static class AclExtension
         modelBuilder
             .Add(MySqlAddAcl, Provider.MySql)
             .Add(PgSqlAddAcl, Provider.PostgreSql)
+            .Add(SqliteAddAcl, Provider.Sqlite)
             .HasData(
                 new Acl { TenantId = -1, Subject = Guid.Parse("5d5b7260-f7f7-49f1-a1c9-95fbb6a12604"), Action = Guid.Parse("ef5e6790-f346-4b6e-b662-722bc28cb0db"), Object = "", AceType = 0 },
                 new Acl { TenantId = -1, Subject = Guid.Parse("5d5b7260-f7f7-49f1-a1c9-95fbb6a12604"), Action = Guid.Parse("f11e8f3f-46e6-4e55-90e3-09c22ec565bd"), Object = "", AceType = 0 },
@@ -190,6 +191,37 @@ public static class AclExtension
                 entity.Property(e => e.AceType).HasColumnName("acetype");
             });
 
+        }
+
+        public void SqliteAddAcl()
+        {
+            modelBuilder.Entity<Acl>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.Subject, e.Action, e.Object });
+
+                entity.ToTable("core_acl");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Subject)
+                    .HasColumnName("subject")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Action)
+                    .HasColumnName("action")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Object)
+                    .HasColumnName("object")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.AceType)
+                    .HasColumnName("acetype")
+                    .HasColumnType("INTEGER");
+            });
         }
     }
 }

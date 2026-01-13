@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -51,6 +51,7 @@ public static class CoreSettingsExtension
         modelBuilder
             .Add(MySqlAddCoreSettings, Provider.MySql)
             .Add(PgSqlAddCoreSettings, Provider.PostgreSql)
+            .Add(SqliteAddCoreSettings, Provider.Sqlite)
             .HasData(
                 new DbCoreSettings
                 {
@@ -136,6 +137,34 @@ public static class CoreSettingsExtension
                     .IsRequired()
                     .HasColumnName("value")
                     .HasColumnType("bytea");
+            });
+        }
+
+        public void SqliteAddCoreSettings()
+        {
+            modelBuilder.Entity<DbCoreSettings>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.Id });
+
+                entity.ToTable("core_settings");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("id")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Value)
+                    .IsRequired()
+                    .HasColumnName("value")
+                    .HasColumnType("BLOB");
             });
         }
     }

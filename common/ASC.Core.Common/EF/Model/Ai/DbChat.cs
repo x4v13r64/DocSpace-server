@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -54,7 +54,10 @@ public static class DbChatSessionExtensions
         modelBuilder.Entity<DbChat>().Navigation(x => x.Messages).AutoInclude(false);
         modelBuilder.Entity<DbChat>().Navigation(e => e.Tenant).AutoInclude(false);
         
-        modelBuilder.Add(MySqlAddDbChatSession, Provider.MySql);
+        modelBuilder
+            .Add(MySqlAddDbChatSession, Provider.MySql)
+            .Add(PgSqlAddDbChatSession, Provider.PostgreSql)
+            .Add(SqliteAddDbChatSession, Provider.Sqlite);
         
         return modelBuilder;
     }
@@ -100,6 +103,96 @@ public static class DbChatSessionExtensions
             entity.Property(e => e.ModifiedOn)
                 .HasColumnName("modified_on")
                 .HasColumnType("datetime");
+            
+            entity.HasIndex(e => new { e.TenantId, e.Id })
+                .HasDatabaseName("IX_tenant_id_id");
+            
+            entity.HasIndex(e => new { e.TenantId, e.RoomId, e.UserId, e.ModifiedOn })
+                .HasDatabaseName("IX_tenant_id_room_id_user_id_modified_on");
+        });
+    }
+
+    private static void PgSqlAddDbChatSession(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbChat>(entity =>
+        {
+            entity.ToTable("ai_chats");
+            
+            entity.HasKey(e => e.Id)
+                .HasName("pk_ai_chats");
+            
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("uuid");
+            
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("integer");
+            
+            entity.Property(e => e.RoomId)
+                .HasColumnName("room_id")
+                .HasColumnType("integer");
+            
+            entity.Property(e => e.Title)
+                .HasColumnName("title")
+                .HasColumnType("varchar(255)");
+            
+            entity.Property(e => e.UserId)
+                .HasColumnName("user_id")
+                .HasColumnType("uuid");
+
+            entity.Property(e => e.CreatedOn)
+                .HasColumnName("created_on")
+                .HasColumnType("timestamptz");
+            
+            entity.Property(e => e.ModifiedOn)
+                .HasColumnName("modified_on")
+                .HasColumnType("timestamptz");
+            
+            entity.HasIndex(e => new { e.TenantId, e.Id })
+                .HasDatabaseName("IX_tenant_id_id");
+            
+            entity.HasIndex(e => new { e.TenantId, e.RoomId, e.UserId, e.ModifiedOn })
+                .HasDatabaseName("IX_tenant_id_room_id_user_id_modified_on");
+        });
+    }
+
+    private static void SqliteAddDbChatSession(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbChat>(entity =>
+        {
+            entity.ToTable("ai_chats");
+            
+            entity.HasKey(e => e.Id);
+            
+            entity.Property(e => e.Id)
+                .HasColumnName("id")
+                .HasColumnType("TEXT");
+            
+            entity.Property(e => e.TenantId)
+                .HasColumnName("tenant_id")
+                .HasColumnType("INTEGER");
+            
+            entity.Property(e => e.RoomId)
+                .HasColumnName("room_id")
+                .HasColumnType("INTEGER");
+            
+            entity.Property(e => e.Title)
+                .HasColumnName("title")
+                .HasColumnType("TEXT")
+                .HasMaxLength(255);
+            
+            entity.Property(e => e.UserId)
+                .HasColumnName("user_id")
+                .HasColumnType("TEXT");
+
+            entity.Property(e => e.CreatedOn)
+                .HasColumnName("created_on")
+                .HasColumnType("TEXT");
+            
+            entity.Property(e => e.ModifiedOn)
+                .HasColumnName("modified_on")
+                .HasColumnType("TEXT");
             
             entity.HasIndex(e => new { e.TenantId, e.Id })
                 .HasDatabaseName("IX_tenant_id_id");

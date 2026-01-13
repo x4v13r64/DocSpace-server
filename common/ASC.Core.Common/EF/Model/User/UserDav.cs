@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -46,7 +46,8 @@ public static class UserDavExtension
 
         modelBuilder
             .Add(MySqlAddUserDav, Provider.MySql)
-            .Add(PgSqlAddUserDav, Provider.PostgreSql);
+            .Add(PgSqlAddUserDav, Provider.PostgreSql)
+            .Add(SqliteAddUserDav, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -93,6 +94,26 @@ public static class UserDavExtension
                     .HasColumnName("user_id")
                     .HasColumnType("uuid") // Use the PostgreSQL 'uuid' type.
                     .IsRequired(); // Mark as required to ensure non-null values.
+            });
+        }
+
+        public void SqliteAddUserDav()
+        {
+            modelBuilder.Entity<UserDav>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.UserId });
+
+                entity.ToTable("core_userdav");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("user_id")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
             });
         }
     }
