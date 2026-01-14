@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -59,6 +59,7 @@ public static class DbUserGroupExtension
         modelBuilder
             .Add(MySqlAddUserGroup, Provider.MySql)
             .Add(PgSqlAddUserGroup, Provider.PostgreSql)
+            .Add(SqliteAddUserGroup, Provider.Sqlite)
             .HasData(
             new UserGroup
             {
@@ -151,6 +152,49 @@ public static class DbUserGroupExtension
                     .HasColumnName("removed")
                     .HasColumnType("boolean")
                     .HasDefaultValueSql("false");
+            });
+        }
+
+        public void SqliteAddUserGroup()
+        {
+            modelBuilder.Entity<UserGroup>(entity =>
+            {
+                entity.HasKey(e => new { e.TenantId, e.Userid, e.UserGroupId, e.RefType });
+
+                entity.ToTable("core_usergroup");
+
+                entity.HasIndex(e => e.LastModified)
+                    .HasDatabaseName("last_modified");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.Userid)
+                    .HasColumnName("userid")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.UserGroupId)
+                    .HasColumnName("groupid")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.RefType)
+                    .HasColumnName("ref_type")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("last_modified")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.Removed)
+                    .HasColumnName("removed")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
             });
         }
     }

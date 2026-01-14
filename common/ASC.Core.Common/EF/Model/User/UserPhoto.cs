@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -47,7 +47,8 @@ public static class UserPhotoExtension
 
         modelBuilder
             .Add(MySqlAddUserPhoto, Provider.MySql)
-            .Add(PgSqlAddUserPhoto, Provider.PostgreSql);
+            .Add(PgSqlAddUserPhoto, Provider.PostgreSql)
+            .Add(SqliteAddUserPhoto, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -105,6 +106,34 @@ public static class UserPhotoExtension
                 entity.Property(e => e.TenantId)
                     .HasColumnName("tenant")
                     .HasColumnType("integer");
+            });
+        }
+
+        public void SqliteAddUserPhoto()
+        {
+            modelBuilder.Entity<UserPhoto>(entity =>
+            {
+                entity.HasKey(e => e.UserId);
+
+                entity.ToTable("core_userphoto");
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("tenant");
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("userid")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.Photo)
+                    .IsRequired()
+                    .HasColumnName("photo")
+                    .HasColumnType("BLOB");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
             });
         }
     }

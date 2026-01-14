@@ -49,7 +49,8 @@ public static class UserRelationExtension
 
         modelBuilder
             .Add(MySqlAddUserRelation, Provider.MySql)
-            .Add(PgSqlAddUserRelation, Provider.PostgreSql);
+            .Add(PgSqlAddUserRelation, Provider.PostgreSql)
+            .Add(SqliteAddUserRelation, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -99,6 +100,31 @@ public static class UserRelationExtension
             builder.Property(e => e.TargetUserId)
                 .HasColumnName("target_user_id")
                 .HasColumnType("uuid");
+        });
+    }
+
+    private static void SqliteAddUserRelation(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DbUserRelation>(builder =>
+        {
+            builder.ToTable("core_user_relations");
+
+            builder.HasKey(e => new { e.TenantId, e.SourceUserId, e.TargetUserId });
+
+            builder.Property(e => e.TenantId)
+                .HasColumnName("tenant")
+                .HasColumnType("INTEGER")
+                .IsRequired();
+
+            builder.Property(e => e.SourceUserId)
+                .HasColumnName("source_user_id")
+                .HasColumnType("TEXT")
+                .IsRequired();
+
+            builder.Property(e => e.TargetUserId)
+                .HasColumnName("target_user_id")
+                .HasColumnType("TEXT")
+                .IsRequired();
         });
     }
 }

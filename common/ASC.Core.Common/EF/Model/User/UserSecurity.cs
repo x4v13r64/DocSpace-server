@@ -51,6 +51,7 @@ public static class UserSecurityExtension
         modelBuilder
             .Add(MySqlAddUserSecurity, Provider.MySql)
             .Add(PgSqlAddUserSecurity, Provider.PostgreSql)
+            .Add(SqliteAddUserSecurity, Provider.Sqlite)
             .HasData(
             new UserSecurity
             {
@@ -135,6 +136,41 @@ public static class UserSecurityExtension
                     .HasColumnName("lastmodified")
                     .HasColumnType("timestamptz")
                     .IsRequired(false); // LastModified can be null
+            });
+        }
+
+        public void SqliteAddUserSecurity()
+        {
+            modelBuilder.Entity<UserSecurity>(entity =>
+            {
+                entity.HasKey(e => e.UserId);
+
+                entity.ToTable("core_usersecurity");
+
+                entity.HasIndex(e => e.PwdHash)
+                    .HasDatabaseName("idx_pwdhash");
+
+                entity.HasIndex(e => e.TenantId)
+                    .HasDatabaseName("idx_tenant");
+
+                entity.Property(e => e.UserId)
+                    .HasColumnName("userid")
+                    .HasColumnType("TEXT")
+                    .IsRequired();
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant")
+                    .HasColumnType("INTEGER")
+                    .IsRequired();
+
+                entity.Property(e => e.PwdHash)
+                    .HasColumnName("pwdhash")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.LastModified)
+                    .HasColumnName("lastmodified")
+                    .HasColumnType("TEXT")
+                    .IsRequired(false);
             });
         }
     }
