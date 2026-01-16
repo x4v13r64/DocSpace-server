@@ -139,6 +139,15 @@ public class MigrationContext : DbContext
 
     public MigrationContext(DbContextOptions<MigrationContext> options) : base(options) { }
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Add SQLite index naming convention to ensure unique index names across the database
+        if (Database.IsSqlite())
+        {
+            configurationBuilder.Conventions.Add(_ => new SqliteIndexConvention());
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ModelBuilderWrapper
