@@ -35,6 +35,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ASC.Migrations.PostgreSql.S
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ASC.Migrations.Sqlite.Standalone", "migrations\sqlite\Standalone\ASC.Migrations.Sqlite.Standalone.csproj", "{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASC.Migrations.Sqlite.SaaS", "migrations\sqlite\SaaS\ASC.Migrations.Sqlite.SaaS.csproj", "{08F0CF5C-3077-4E38-9C9C-7D2263A6382E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -109,6 +111,10 @@ Global
 		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7A3D4E2B-8C5F-4D6A-9E1C-2B7F8D9C6A4E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08F0CF5C-3077-4E38-9C9C-7D2263A6382E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08F0CF5C-3077-4E38-9C9C-7D2263A6382E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08F0CF5C-3077-4E38-9C9C-7D2263A6382E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08F0CF5C-3077-4E38-9C9C-7D2263A6382E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

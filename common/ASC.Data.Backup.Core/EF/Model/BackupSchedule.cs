@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -55,7 +55,8 @@ public static class BackupScheduleExtension
 
         modelBuilder
             .Add(MySqlAddBackupSchedule, Provider.MySql)
-            .Add(PgSqlAddBackupSchedule, Provider.PostgreSql);
+            .Add(PgSqlAddBackupSchedule, Provider.PostgreSql)
+            .Add(SqliteAddBackupSchedule, Provider.Sqlite);
 
         return modelBuilder;
     }
@@ -175,6 +176,56 @@ public static class BackupScheduleExtension
                     .WithOne()
                     .HasForeignKey<BackupSchedule>(b => b.TenantId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+        }
+
+        public void SqliteAddBackupSchedule()
+        {
+            modelBuilder.Entity<BackupSchedule>(entity =>
+            {
+                entity.HasKey(e => e.TenantId);
+
+                entity.ToTable("backup_schedule");
+
+                entity.Property(e => e.TenantId)
+                    .HasColumnName("tenant_id")
+                    .HasColumnType("INTEGER")
+                    .ValueGeneratedNever();
+
+                entity.Property(e => e.Cron)
+                    .IsRequired()
+                    .HasColumnName("cron")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.BackupsStored)
+                    .IsRequired()
+                    .HasColumnName("backups_stored")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.StorageType)
+                    .IsRequired()
+                    .HasColumnName("storage_type")
+                    .HasColumnType("INTEGER");
+
+                entity.Property(e => e.StorageBasePath)
+                    .HasColumnName("storage_base_path")
+                    .HasColumnType("TEXT")
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.LastBackupTime)
+                    .IsRequired()
+                    .HasColumnName("last_backup_time")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.StorageParams)
+                    .HasColumnName("storage_params")
+                    .HasColumnType("TEXT");
+
+                entity.Property(e => e.Dump)
+                    .HasColumnName("dump")
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0);
             });
         }
     }
