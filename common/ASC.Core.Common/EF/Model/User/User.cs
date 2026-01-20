@@ -1,4 +1,4 @@
-// (c) Copyright Ascensio System SIA 2009-2025
+﻿// (c) Copyright Ascensio System SIA 2009-2025
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -458,12 +458,12 @@ public static class DbUserExtension
                 entity.Property(e => e.Status)
                     .HasColumnName("status")
                     .HasColumnType("INTEGER")
-                    .HasDefaultValue(1);
+                    .HasDefaultValue(EmployeeStatus.Active);
 
                 entity.Property(e => e.ActivationStatus)
                     .HasColumnName("activation_status")
                     .HasColumnType("INTEGER")
-                    .HasDefaultValue(0);
+                    .HasDefaultValue(EmployeeActivationStatus.NotActivated);
 
                 entity.Property(e => e.Email)
                     .HasColumnName("email")
@@ -501,7 +501,7 @@ public static class DbUserExtension
                 entity.Property(e => e.MobilePhoneActivation)
                     .HasColumnName("phone_activation")
                     .HasColumnType("INTEGER")
-                    .HasDefaultValue(0);
+                    .HasDefaultValue(MobilePhoneActivationStatus.NotActivated);
 
                 entity.Property(e => e.Location)
                     .HasColumnName("location")

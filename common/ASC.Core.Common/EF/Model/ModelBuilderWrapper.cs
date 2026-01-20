@@ -144,6 +144,43 @@ public class ModelBuilderWrapper
                         return new SqlFunctionExpression("jsonb_extract_path", res, true, res.Select(_ => false), typeof(string), null);
                     });
                 break;
+            case Provider.Sqlite:
+                ModelBuilder
+                    .HasDbFunction(typeof(DbFunctionsExtension).GetMethod(nameof(DbFunctionsExtension.SubstringIndex),
+                        [typeof(string), typeof(char), typeof(int)])!)
+                    .HasTranslation(e =>
+                    {
+                        var res = new List<SqlExpression>();
+                        if (e is List<SqlExpression> list)
+                        {
+                            res.Add(list[0]);
+                            res.Add(list[1]);
+                            res.Add(list[2]);
+                        }
+
+                        return new SqlFunctionExpression("substring_index", res, true, res.Select(_ => false), typeof(string), null);
+                    });
+                ModelBuilder
+                    .HasDbFunction(typeof(DbFunctionsExtension).GetMethod(nameof(DbFunctionsExtension.JsonExtract))!)
+                    .HasTranslation(e =>
+                    {
+                        var res = new List<SqlExpression>();
+                        if (e is List<SqlExpression> list)
+                        {
+                            if (list[0] is SqlConstantExpression key)
+                            {
+                                res.Add(new SqlFragmentExpression($"{key.Value}"));
+                            }
+
+                            if (list[1] is SqlConstantExpression val)
+                            {
+                                res.Add(new SqlConstantExpression($"$.{val.Value}", val.TypeMapping));
+                            }
+                        }
+
+                        return new SqlFunctionExpression("json_extract", res, true, res.Select(_ => false), typeof(string), null);
+                    });
+                break;
             default:
                 throw new InvalidOperationException();
         }
