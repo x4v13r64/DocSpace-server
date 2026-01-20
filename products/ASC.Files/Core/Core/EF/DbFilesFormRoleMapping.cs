@@ -1,4 +1,4 @@
-﻿// (c) Copyright Ascensio System SIA 2009-2025
+// (c) Copyright Ascensio System SIA 2009-2026
 // 
 // This program is a free software product.
 // You can redistribute it and/or modify it under the terms
@@ -188,13 +188,13 @@ public static class DbFilesFormRoleMappingExtension
                 entity.Property(e => e.UserId)
                     .HasColumnName("user_id")
                     .HasColumnType("TEXT")
-                    .HasMaxLength(38);
+                    .IsRequired();
 
                 entity.Property(e => e.RoleName)
-                    .IsRequired()
                     .HasColumnName("role_name")
                     .HasColumnType("TEXT")
-                    .HasMaxLength(255);
+                    .HasMaxLength(255)
+                    .IsRequired();
 
                 entity.Property(e => e.RoleColor)
                     .HasColumnName("role_color")
@@ -216,6 +216,7 @@ public static class DbFilesFormRoleMappingExtension
                 entity.Property(e => e.Submitted)
                     .HasColumnName("submitted")
                     .HasColumnType("INTEGER");
+
             });
         }
     }
