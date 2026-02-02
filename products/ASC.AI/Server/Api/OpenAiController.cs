@@ -43,6 +43,13 @@ namespace ASC.AI.Api
         {
             var provider = await aiProviderService.GetProviderAsync(providerId);
 
+            provider.Url = provider.Type switch
+            {
+                ProviderType.GoogleAi => "https://generativelanguage.googleapis.com/v1beta/openai/",
+                ProviderType.Anthropic => "https://api.anthropic.com/v1/",
+                _ => provider.Url
+            };
+
             var client = httpClientFactory.CreateClient();
             client.BaseAddress = new Uri(provider.Url.EndsWith('/') ? provider.Url : provider.Url + '/');
 
@@ -55,7 +62,7 @@ namespace ASC.AI.Api
             var request = new HttpRequestMessage(new HttpMethod(Request.Method), uri);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", provider.Key);
 
-            if (Request.ContentLength.HasValue && Request.ContentLength > 0)
+            if (Request.ContentLength is > 0)
             {
                 request.Content = new StreamContent(Request.Body);
                 request.Content.Headers.ContentType = new MediaTypeHeaderValue(Request.Headers.ContentType.FirstOrDefault() ?? "application/json");
@@ -66,7 +73,7 @@ namespace ASC.AI.Api
             Response.StatusCode = (int)response.StatusCode;
             Response.Headers.ContentType = response.Content.Headers.ContentType?.ToString() ?? "application/octet-stream";
             Response.Headers.ContentLength = response.Content.Headers.ContentLength;
-            using var stream = await response.Content.ReadAsStreamAsync();
+            await using var stream = await response.Content.ReadAsStreamAsync();
             await stream.CopyToAsync(Response.Body);
             return new EmptyResult();
         }
