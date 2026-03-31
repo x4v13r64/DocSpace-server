@@ -63,7 +63,7 @@ public class S3Storage(TempStream tempStream,
     private bool _forcepathstyle;
     private string _secretAccessKeyId = string.Empty;
     private readonly ServerSideEncryptionMethod _sse = ServerSideEncryptionMethod.AES256;
-    private bool _useHttp = true;
+    private bool _useHttp;
     private bool _lowerCasing = true;
     private bool _cdnEnabled;
     private string _cdnKeyPairId;
